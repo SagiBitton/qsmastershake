@@ -40,6 +40,15 @@ for n in ['lcup_empty','lcup_full']:
 shutil.copy(G+'chest_open.webp',O+'chest_open.webp')
 Image.open('game/icon-512.png').convert('RGB').resize((192,192),Image.LANCZOS).save(O+'icon.png')
 im=Image.open('branding/feature_graphic_1024x500.png').convert('RGB');im.save(O+'share.jpg',quality=86)
-for s in ['p1','p2','p3','p4','p5','shop','souv','map']:
+for s in ['p1','p2','p3','p4','p5','shop','souv','map','cups']:
     im=Image.open(f'{sys.argv[1]}/{s}.png').convert('RGB').resize((1100,507),Image.LANCZOS);im.save(O+f's_{s}.webp',quality=82,method=6)
 json.dump({'fruits':fr,'beaches':sel},open('site-src/data.json','w'),ensure_ascii=False,indent=0)
+# the cup wall: 67 signature cups (in beach order) and the classic cups, in sheets of 30 (5 across, 6 down)
+C=json.load(open('site-src/cups.json',encoding='utf8'));L=[c['cup'] for c in C['sig']]+list(dict.fromkeys(c['cup'] for c in C['reg']))
+for s in range(0,len(L),30):
+    o=Image.new('RGBA',(5*176,6*264))
+    for k,c in enumerate(L[s:s+30]):
+        im=Image.open(G+f'cup_{c}.webp').convert('RGBA');im=im.crop(im.getbbox());z=min(168/im.width,256/im.height);im=im.resize((round(im.width*z),round(im.height*z)),Image.LANCZOS);o.paste(im,(k%5*176+(176-im.width)//2,k//5*264+260-im.height))
+    o.save(O+f'cups{s//30}.webp',quality=84,method=6)
+for i in pick:Image.open(G+f'bg_{i}.webp').convert('RGB').save(O+f'b_{i}.webp',quality=70,method=6)
+for n in ['load','whitehaven']:Image.open(G+f'bg_{n}.webp').convert('RGB').save(O+f'bg_{n}.webp',quality=76,method=6)

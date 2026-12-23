@@ -19,7 +19,7 @@ img{max-width:100%;height:auto;display:block}a{color:#0a6c80}h1,h2,h3{font-famil
 h2{font-size:clamp(32px,5vw,50px)}.in{max-width:1180px;margin:auto}.band{padding:clamp(44px,7vw,88px) max(5vw,18px)}
 .lead{font-size:clamp(17px,2vw,20px);max-width:620px;margin:12px 0 0}
 :focus-visible{outline:4px solid var(--coral);outline-offset:3px;border-radius:8px}
-footer{background:#0c7fae;color:#e9fbff;padding:34px max(5vw,18px) calc(30px + env(safe-area-inset-bottom));text-align:center;border-top:8px solid #fff}
+footer{background:#7a4520;color:#fff3dc;padding:34px max(5vw,18px) calc(30px + env(safe-area-inset-bottom));text-align:center;border-top:10px solid #d2904c}
 footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 22px}footer a{color:#fff;display:inline-block;padding:8px 0}footer p{margin:14px 0 0;font-size:15px}
 @media(max-width:420px){.stores{gap:9px}.store{min-width:0;padding:9px 11px;gap:7px}.store strong{font-size:17px}.store small{font-size:10px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
@@ -50,25 +50,22 @@ def head(t,d,css,search):return f'''<!doctype html>
 <meta name="theme-color" content="#ffb52e"><link rel="icon" href="a/icon.png"><link rel="apple-touch-icon" href="a/icon.png">
 <link rel="stylesheet" href="a/site.css">{css}</head>'''
 from PIL import Image
-def wave(c,o=1):
-    svg=f"%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 100' preserveAspectRatio='none'%3E%3Cpath d='M0 26C60 26 60 4 120 4S180 26 240 26 300 4 360 4 420 26 480 26V100H0z' fill='{c.replace('#','%23')}' fill-opacity='{o}'/%3E%3Cpath d='M0 26C60 26 60 4 120 4S180 26 240 26 300 4 360 4 420 26 480 26' fill='none' stroke='white' stroke-opacity='.75' stroke-width='5'/%3E%3C/svg%3E"
-    return f"background-image:url(&quot;data:image/svg+xml,{svg}&quot;)"
-import random;random.seed(4)
-FISH=''.join(f'<svg class="fish" viewBox="0 0 90 50" style="top:{t}%;animation-duration:{d}s;animation-delay:-{w}s" aria-hidden="true"><path d="M22 25L3 8q7 17 0 34z" fill="{c2}" stroke="#123a5c" stroke-width="3" stroke-linejoin="round"/><ellipse cx="50" cy="25" rx="34" ry="20" fill="{c}" stroke="#123a5c" stroke-width="3"/><path d="M42 6q9 19 0 38M56 6q8 19 0 38" stroke="{c2}" stroke-width="7" fill="none"/><circle cx="70" cy="20" r="6" fill="#fff"/><circle cx="72" cy="20" r="3" fill="#123"/><path d="M73 32q-6 4-11 0" stroke="#123a5c" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>' for t,d,w,c,c2 in [(9,26,4,'#ff9a3d','#fff'),(27,34,20,'#ffd84a','#ff8a4a'),(44,29,11,'#ff7fa8','#ffd1e0'),(61,38,30,'#7ee081','#eaffd0')])
-BUB=''.join(f'<i class="bb" style="left:{random.randint(1,97)}%;width:{z}px;height:{z}px;animation-duration:{random.randint(13,26)}s;animation-delay:-{random.randint(0,24)}s"></i>' for z in [random.randint(12,42) for _ in range(16)])
+C=json.load(open('site-src/cups.json',encoding='utf8'));seen={}
+for c in C['reg']:seen.setdefault(c['cup'],c)
+ids=[c['cup'][4:] for c in C['sig']];ALL=[[c['n'],c['b'],c['w'],' · '.join(c['ing'])] for c in C['sig']]+[[c['n'],'','',' · '.join(c['ing'])] for c in seen.values()]
+TRIP=[[i,ids.index(i)] for _,_,i in D['beaches']]
 def bl(i):
     w,h=Image.open(f'site/a/bls_{i}.webp').size
     return f'<button aria-label="Blender: switch it on" style="aspect-ratio:{w/3:.0f}/{h};background-image:url(a/bls_{i}.webp)"></button>'
-T={'STORES':stores(),'MAIL':MAIL,'W1':wave('#35c6de',.9),'W2':wave('#1fb2d2',.95),'W3':wave('#0fa3c9'),'W4':wave('#0c7fae'),'FISH':FISH,'BUBBLES':BUB,'NBL':str(NBL),
-'BEACHES':''.join(f'<figure class="isl{" on" if k==0 else ""}"><img class="pic" src="a/b_{i}.webp" alt="" width="640" height="358"><img class="sv" src="a/ps_{i}.webp" alt="Souvenirs from {e(n)}"><figcaption><b class="out">{e(n)}</b><span>{e(w)}</span></figcaption></figure>' for k,(n,w,i) in enumerate(D['beaches'])),
-'FRUITS':''.join(f'<button style="animation-delay:-{k*.53:.2f}s" aria-label="{e(f[1])}" aria-pressed="false" data-d="{e(f[4].replace(chr(92),""))}"><img src="a/{f[0]}_2.webp" alt=""></button>' for k,f in enumerate(D['fruits'])),
+T={'STORES':stores(),'MAIL':MAIL,'NBL':str(NBL),'TOTAL':str(C['total']),'CUPS':json.dumps(ALL,ensure_ascii=False,separators=(',',':')),'TRIP':json.dumps(TRIP),'FIRST':str(ids.index('cairns')),
+'FRUITS':''.join(f'<button aria-label="{e(f[1])}" aria-pressed="false" data-d="{e(f[4].replace(chr(92),""))}"><img src="a/{f[0]}_2.webp" alt=""></button>' for k,f in enumerate(D['fruits'])),
 'BLENDERS':''.join(bl(i) for i in [18,12,23,20,16,7,9,22,17,21,5,14]),
-'CROWD':''.join(f'<button class="tap" style="animation-delay:{k*.16:.2f}s" aria-label="{n.capitalize()}"><img src="a/{n}_2.webp" data-j="a/{n}_0.webp" alt=""></button>' for k,n in enumerate(['bear','flamingo','snorkel','cat','capybara','fox','surfer','monkey'])),
+'CROWD':''.join(f'<button class="tap" style="animation-delay:{k*.16:.2f}s" aria-label="{n.capitalize()}"><img src="a/{n}_2.webp" data-j="a/{n}_0.webp" alt=""></button>' for k,n in enumerate(['bear','flamingo','penguin','cat','capybara','fox','surfer','monkey'])),
 'LEGAL':''.join(f'<a href="{h}">{t}</a>' for h,t in LEGAL)}
 body=open('site-src/index.html',encoding='utf8').read()
 for k,v in T.items():body=body.replace('{{'+k+'}}',v)
 assert '{{' not in body,body[body.index('{{'):][:40]
-index=head('QSMaster Shake.io','Blend fruit shakes for funny customers on 67 real beaches around the world. A free game for kids and families.','','Playful landing page of QSMaster Shake.io, a free smoothie-stand game for kids. Visitors serve shakes at a small beach stand, swipe through beaches, pop bubbles under the sea to meet MEGA fruits and switch on funny blenders. Bright summer cartoon look. Also has facts for parents and store links.').replace('<link rel="stylesheet" href="a/site.css">','<link rel="stylesheet" href="a/stores.css">')+body
+index=head('QSMaster Shake.io','Blend fruit shakes for funny customers on 67 real beaches around the world. A free game for kids and families.','','Playful landing page of QSMaster Shake.io, a free smoothie-stand game for kids. Visitors serve shakes at a small beach stand, travel between beaches and collect their special cups, browse a shelf of shakes, meet MEGA fruits and switch on funny blenders. Bright summer cartoon look. Also has facts for parents and store links.').replace('<link rel="stylesheet" href="a/site.css">','<link rel="stylesheet" href="a/stores.css">')+body
 open('site/index.html','w',encoding='utf8').write(index)
 WHO=f'Manono &amp; Play (Sagi Oz Bitton)';ML=f'<a href="mailto:{MAIL}">{MAIL}</a>'
 def page(f,t,d,body):
