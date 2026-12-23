@@ -3,6 +3,7 @@ import json,html,datetime
 D=json.load(open('site-src/data.json',encoding='utf8'));e=html.escape
 MAIL='qsmastershake@gmail.com';IOS='https://apps.apple.com/app/id6828295199'
 PLAY=''   # when the game is live on Google Play: 'https://play.google.com/store/apps/details?id=com.mastershake.game'
+INSTA=''  # the Instagram profile link, when Sagi sends it
 UPD='December 23, 2026'
 APPLE='<svg viewBox="0 0 24 24" width="30" height="30" fill="#fff" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.1-1.2 2.9-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.4-1-2.4-3.9zM14 5.4c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z"/></svg>'
 GP='<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M4 2.5l10.5 9.5L4 21.5c-.4-.2-.6-.6-.6-1.1V3.6c0-.5.2-.9.6-1.1z" fill="#34a853"/><path d="M14.5 12l3.2 2.9-11.8 6.7c-.6.3-1.2.3-1.9-.1z" fill="#ea4335"/><path d="M14.5 12L4 2.5c.6-.4 1.3-.4 1.9-.1l11.8 6.7z" fill="#4285f4"/><path d="M17.7 9.1l3.3 1.9c.9.5.9 1.6 0 2.1l-3.3 1.8L14.5 12z" fill="#fbbc04"/></svg>'
@@ -50,22 +51,43 @@ def head(t,d,css,search):return f'''<!doctype html>
 <meta name="theme-color" content="#ffb52e"><link rel="icon" href="a/icon.png"><link rel="apple-touch-icon" href="a/icon.png">
 <link rel="stylesheet" href="a/site.css">{css}</head>'''
 from PIL import Image
-C=json.load(open('site-src/cups.json',encoding='utf8'));seen={}
-for c in C['reg']:seen.setdefault(c['cup'],c)
-ids=[c['cup'][4:] for c in C['sig']];ALL=[[c['n'],c['b'],c['w'],' · '.join(c['ing'])] for c in C['sig']]+[[c['n'],'','',' · '.join(c['ing'])] for c in seen.values()]
-TRIP=[[i,ids.index(i)] for _,_,i in D['beaches']]
-def bl(i):
+import math
+def wave(top,bot,amp,h,seed):
+    # one 900px tile: round troughs, sharper crests, foam that is thick on the crest and fades in the trough
+    W=900;n=3
+    def y(x):
+        t=2*math.pi*(x/W*n)+.55*math.sin(2*math.pi*x/W+seed);return amp*(1-((1+math.sin(t))/2)**1.7)*(1+.22*math.sin(2*math.pi*x/W+seed*2))+12
+    xs=range(0,W+1,10);top_=[(x,y(x)) for x in xs]
+    foam=[(x,yy+4+13*(1-(yy-12)/(amp*1.25))**2+2.2*math.sin(x/W*2*math.pi*22)) for x,yy in top_]
+    P=lambda pts:'L'.join(f'{x} {v:.1f}' for x,v in pts);curve='M'+P(top_)
+    line=lambda d,o,w:f"%3Cpath d='M{P([(x,yy*.8+d) for x,yy in top_])}' fill='none' stroke='white' stroke-opacity='{o}' stroke-width='{w}' stroke-linecap='round' stroke-dasharray='110 60 46 84' /%3E"
+    q=lambda c:c.replace('#','%23')
+    s=f"%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {W} {h}' preserveAspectRatio='none'%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='{q(top)}'/%3E%3Cstop offset='1' stop-color='{q(bot)}'/%3E%3C/linearGradient%3E%3Cpath d='{curve}V{h}H0z' fill='url(%23g)'/%3E{line(38,.38,5)}{line(74,.2,4)}%3Cpath d='{curve}L{P(foam[::-1])}z' fill='white' fill-opacity='.95'/%3E%3C/svg%3E"
+    return f'url(&quot;data:image/svg+xml,{s}&quot;)'
+def layer(hp,t,w,*a):return f'<i class="wv" style="height:{hp}%;--t:{t}s;--w:{w}s;background-image:{wave(*a)}"></i>'
+BOAT='<svg class="boat" style="left:{l}%;animation-delay:-{d}s;{x}" viewBox="0 0 160 170" aria-hidden="true"><g stroke="#3b2416" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M80 128V10"/><path d="M86 16C128 44 138 84 134 112H86z" fill="{a}"/><path d="M86 62c24 4 40 8 50 12" stroke-width="0"/><path d="M72 34C44 58 32 88 32 112H72z" fill="{b}"/><path d="M80 10l22 7-22 8z" fill="#ffd23f"/><path d="M14 124H148C142 152 124 162 108 162H52C32 162 18 146 14 124z" fill="#c98645"/><path d="M20 138H143" stroke="#fff" stroke-width="6"/></g></svg>'
+SEA=layer(100,34,-1,'#6fe0dc','#35bfcf',58,300,0)+BOAT.format(l=9,d=1,x='',a='#ff6b57',b='#fff')+BOAT.format(l=80,d=3,x='width:clamp(60px,7.5vw,116px);',a='#ffd23f',b='#7ddb4c')+layer(76,25,-3,'#45d0dc','#1fa8cc',52,240,1.7)+layer(53,18,-2,'#2dbfdb','#1492c4',46,170,3.1)+layer(30,13,-4,'#22b0d8','#0f83ba',34,100,4.4)
+POST=[('maya','Maya Bay','Thailand'),('santorini','Santorini','Greece'),('rio','Copacabana','Brazil'),('waikiki','Waikiki','Hawaii'),('borabora','Bora Bora','Polynesia')]
+CARDS=''.join(f'<button class="pc" aria-label="{n}, {w}" style="--p:url(a/b_{i}.webp);--c:{["#2f4fc4","#d8261a"][k%2]}"><span class="ph"></span><i class="fr"></i><span class="ph" style="--p:none"><b class="out">{n}</b><small>{w}</small></span><img class="so" src="a/ps_{i}.webp" alt=""><i class="pm"><small>★ {w.upper()} ★</small><b>COLLECTED</b><small>{n.upper()}</small></i></button>' for k,(i,n,w) in enumerate(POST))+f'<a class="pc my dl" href="{IOS}" aria-label="Where next? Get the game"><span class="ph"></span><i class="fr"></i><span class="ph" style="background:none"><b class="out">???</b></span><img class="so" src="a/ps_venice.webp" alt=""><i class="pm"><b>Find out!</b></i></a>'
+SHOW=['cairns','?rio','whitehaven','halong','?bali','komodo','?santorini','waikiki']
+CUPS=''.join(f'<a class="q dl" href="{IOS}" aria-label="A secret shake. Find it in the game"><img src="a/cup_sig_{c[1:]}.webp" alt=""><b class="out">?</b></a>' if c[0]=='?' else f'<button aria-label="A special shake"><img src="a/cup_sig_{c}.webp" alt=""></button>' for c in SHOW)
+IGS='<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r=".6" fill="currentColor"/></svg>'
+tap=lambda n,d=0:f'<button class="tap" style="animation-delay:{d:.2f}s" aria-label="{n.replace("f_","").capitalize()}"><img src="a/{n}_2.webp" data-j="a/{n}_0.webp" alt=""></button>'
+from PIL import Image
+def blender(i):
     w,h=Image.open(f'site/a/bls_{i}.webp').size
     return f'<button aria-label="Blender: switch it on" style="aspect-ratio:{w/3:.0f}/{h};background-image:url(a/bls_{i}.webp)"></button>'
-T={'STORES':stores(),'MAIL':MAIL,'NBL':str(NBL),'TOTAL':str(C['total']),'CUPS':json.dumps(ALL,ensure_ascii=False,separators=(',',':')),'TRIP':json.dumps(TRIP),'FIRST':str(ids.index('cairns')),
-'FRUITS':''.join(f'<button aria-label="{e(f[1])}" aria-pressed="false" data-d="{e(f[4].replace(chr(92),""))}"><img src="a/{f[0]}_2.webp" alt=""></button>' for k,f in enumerate(D['fruits'])),
-'BLENDERS':''.join(bl(i) for i in [18,12,23,20,16,7,9,22,17,21,5,14]),
-'CROWD':''.join(f'<button class="tap" style="animation-delay:{k*.16:.2f}s" aria-label="{n.capitalize()}"><img src="a/{n}_2.webp" data-j="a/{n}_0.webp" alt=""></button>' for k,n in enumerate(['bear','flamingo','penguin','cat','capybara','fox','surfer','monkey'])),
+T={'FRUITS':''.join(tap(f[0],-k*.37).replace(f'_0.webp','_2.webp') for k,f in enumerate(D['fruits'])),'BLENDERS':''.join(blender(i) for i in [18,12,23,20,16,7,9,14]),
+'SHIP':BOAT.format(l=0,d=0,x='',a='#ff6b57',b='#fff').replace('class="boat"','class="ship"').replace('left:0%;animation-delay:-0s;','animation-delay:-12s;'),
+'MEDALS':''.join(f'<div><img src="a/badge_{i}.webp" alt="" width="170" height="176"><b class="out">{n}</b></div>' for i,n in [('asia','Asia'),('oceania','Oceania'),('americas','Americas'),('africa','Africa'),('mideast','Middle East'),('europe','Europe')]),
+'STORES':stores(),'MAIL':MAIL,'IOS':IOS,'PLAY':PLAY,'SEA':SEA,'CARDS':CARDS,'CUPS':CUPS,'FANS':''.join(map(tap,['tiger','bear','otter'])),
+'INSTA':f'<a class="rb" href="{INSTA}" target="_blank" rel="noopener" aria-label="Instagram">{IGS}</a>' if INSTA else f'<span class="ig"><button class="rb" id="ig" aria-label="Instagram, coming soon">{IGS}</button><span class="tip" role="status">Coming soon!</span></span>',
+'CROWD':''.join(tap(n,k*.16) for k,n in enumerate(['bear','flamingo','penguin','cat','capybara','fox','surfer','monkey'])),
 'LEGAL':''.join(f'<a href="{h}">{t}</a>' for h,t in LEGAL)}
 body=open('site-src/index.html',encoding='utf8').read()
 for k,v in T.items():body=body.replace('{{'+k+'}}',v)
 assert '{{' not in body,body[body.index('{{'):][:40]
-index=head('QSMaster Shake.io','Blend fruit shakes for funny customers on 67 real beaches around the world. A free game for kids and families.','','Playful landing page of QSMaster Shake.io, a free smoothie-stand game for kids. Visitors serve shakes at a small beach stand, travel between beaches and collect their special cups, browse a shelf of shakes, meet MEGA fruits and switch on funny blenders. Bright summer cartoon look. Also has facts for parents and store links.').replace('<link rel="stylesheet" href="a/site.css">','<link rel="stylesheet" href="a/stores.css">')+body
+index=head('QSMaster Shake.io','Blend fruit shakes for funny customers on real beaches around the world. A free game for kids and families.','','Short, playful landing page of QSMaster Shake.io, a free smoothie-stand game for kids. A giant logo with store buttons over a playable beach stand, postcards with passport stamps, secret shakes and a sunset finale. Bright summer cartoon look.').replace('<link rel="stylesheet" href="a/site.css">','<link rel="stylesheet" href="a/stores.css">')+body
 open('site/index.html','w',encoding='utf8').write(index)
 WHO=f'Manono &amp; Play (Sagi Oz Bitton)';ML=f'<a href="mailto:{MAIL}">{MAIL}</a>'
 def page(f,t,d,body):

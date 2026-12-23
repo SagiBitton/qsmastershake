@@ -17,7 +17,7 @@ sel=[next(x for x in b if x[2]==p) for p in pick]
 for n,w,i in sel:
     im=Image.open(G+f'bg_{i}.webp').convert('RGB');im.thumbnail((640,640));im.save(O+f'b_{i}.webp',quality=78,method=6)
 im=Image.open(G+'bg_splash.webp').convert('RGB');print('splash',im.size);im.save(O+'sky.webp',quality=82,method=6)
-im=Image.open(G+'logo.webp');print('logo',im.size);im.thumbnail((820,820));im.save(O+'logo.webp',quality=88)
+im=Image.open(G+'logo.webp');print('logo',im.size);im.save(O+'logo.webp',quality=88)
 for n in ['aw_main','u_star','u_coin','cup_rainbow','lcup_full','i_strawberry','i_mango','i_banana','i_kiwi','i_blueberry','i_orange','i_pineapple','i_watermelon']:
     shutil.copy(G+n+'.webp',O+n+'.webp')
 print('aw',Image.open(G+'aw_main.webp').size)
@@ -50,5 +50,10 @@ for s in range(0,len(L),30):
     for k,c in enumerate(L[s:s+30]):
         im=Image.open(G+f'cup_{c}.webp').convert('RGBA');im=im.crop(im.getbbox());z=min(168/im.width,256/im.height);im=im.resize((round(im.width*z),round(im.height*z)),Image.LANCZOS);o.paste(im,(k%5*176+(176-im.width)//2,k//5*264+260-im.height))
     o.save(O+f'cups{s//30}.webp',quality=84,method=6)
-for i in pick:Image.open(G+f'bg_{i}.webp').convert('RGB').save(O+f'b_{i}.webp',quality=70,method=6)
-for n in ['load','whitehaven']:Image.open(G+f'bg_{n}.webp').convert('RGB').save(O+f'bg_{n}.webp',quality=76,method=6)
+for i in pick:im=Image.open(G+f'bg_{i}.webp').convert('RGB');im.thumbnail((1100,1100));im.save(O+f'b_{i}.webp',quality=76,method=6)
+for n in ['load','map']:Image.open(G+f'bg_{n}.webp').convert('RGB').save(O+f'bg_{n}.webp',quality=76,method=6)
+Image.open(G+'bg_borabora.webp').convert('RGB').save(O+'bg_bora.webp',quality=76,method=6)
+for n in ['sign_chalk','postcard']+['cup_sig_'+c for c in ['cairns','rio','whitehaven','halong','bali','komodo','santorini','waikiki']]:shutil.copy(G+n+'.webp',O+n+'.webp')
+shutil.copy(G+'chalk-700.woff2',O+'chalk-700.woff2')
+for n in ['asia','oceania','americas','africa','mideast','europe']:shutil.copy(G+f'badge_{n}.webp',O+f'badge_{n}.webp')
+for i in ['maya','santorini','rio','waikiki','borabora','venice']:shutil.copy(G+f'ps_{i}.webp',O+f'ps_{i}.webp')
