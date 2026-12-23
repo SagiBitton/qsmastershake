@@ -88,7 +88,7 @@ Always look at the cut result on a coloured background before using it.
 ## Before publishing to the stores (open items)
 
 1. Developer: DONE. Google Play developer name "Manono & Play", App Store developer name "Sagi Oz Bitton",
-   email engbitton@gmail.com (in privacy.html and terms.html).
+   email qsmastershake@gmail.com (in privacy.html and terms.html).
 2. A website: host privacy.html (store listings need its link) and app-ads.txt at the site root.
 3. AdMob: DONE for Android and iOS (app ids in patch-android.js / patch-ios.js, rewarded units in `ADCFG`,
    game/app-ads.txt with pub-1207843103281016). `testing:false` is SET (release). Owner should add his phone as an AdMob test device.
@@ -108,6 +108,8 @@ Always look at the cut result on a coloured background before using it.
 - A new player gets the 500-coin welcome gift only once.
 - Customers must walk in fast and smoothly; their order bubble shows as soon as they enter.
 - After every change, test in a browser (screenshots at 1280x720) before handing it over.
+- Messages (`toast`) live at the stage level, above every window. Never put them back inside #game (they were invisible on the home screen).
+- After pause, KEEP PLAYING and +15 SEC the game always waits for a 3-2-1 (`resumeCount`).
 - Every "watch a video" button is green with a white video sign (class .btn.watch / .giftb.g2 / .freespin.adgo).
 - Fonts are inside the game: a/font_lilita.woff, a/font_nunito700/800/900.woff (license a/fonts-OFL.txt). No Google Fonts requests.
 - Add #demo to the web link for a filled-in sample game (store screenshots). Saved under key shakemaster.demo; never active in the phone app.

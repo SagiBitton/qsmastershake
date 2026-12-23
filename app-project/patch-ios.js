@@ -7,7 +7,9 @@ const ADMOB_IOS_APP_ID='ca-app-pub-1207843103281016~7681038609'; // QSMaster Sha
 let p=fs.readFileSync(path,'utf8');
 const put=(key,xml)=>{const re=new RegExp('\\s*<key>'+key+'</key>\\s*(<string>[^<]*</string>|<true/>|<false/>|<array>[\\s\\S]*?</array>)');p=p.replace(re,'');p=p.replace(/<\/dict>\s*<\/plist>\s*$/,`\t<key>${key}</key>\n\t${xml}\n</dict>\n</plist>\n`)};
 put('GADApplicationIdentifier',`<string>${ADMOB_IOS_APP_ID}</string>`);
-put('SKAdNetworkItems',`<array>\n\t\t<dict><key>SKAdNetworkIdentifier</key><string>cstr6suwn9.skadnetwork</string></dict>\n\t</array>`);
+// Google and its ad buyers (list from developers.google.com/admob/ios/3p-skadnetworks, Dec 2026)
+const SKAN='cstr6suwn9 4fzdc2evr5 2fnua5tdw4 ydx93a7ass p78axxw29g v72qych5uu ludvb6z3bs cp8zw746q7 3sh42y64q3 c6k4g5qg8m s39g8k73mm wg4vff78zm 3qy4746246 f38h382jlk hs6bdukanm mlmmfzh3r3 v4nxqhlyqp wzmmz9fp6w su67r6k2v3 yclnxrl5pm t38b2kh725 7ug5zh24hu gta9lk7p23 vutu7akeur y5ghdn5j9k v9wttpbfk9 n38lu8286q 47vhws6wlr kbd757ywx3 9t245vhmpl a2p9lx4jpn 22mmun2rn5 44jx6755aq k674qkevps 4468km3ulz 2u9pt9hc89 8s468mfl3y klf5c3l5u5 ppxm28t8ap kbmxgpxpgc uw77j35x4d 578prtvx9j 4dzt52r2t5 tl55sbb4fm c3frkrj4fj e5fvkxwrpn 8c4e2ghe7u 3rd42ekr43 97r2b46745 3qcr597p9d'.split(' ');
+put('SKAdNetworkItems','<array>\n'+SKAN.map(i=>`\t\t<dict><key>SKAdNetworkIdentifier</key><string>${i}.skadnetwork</string></dict>\n`).join('')+'\t</array>');
 put('UIRequiresFullScreen','<true/>');
 put('UIStatusBarHidden','<true/>');
 put('UIViewControllerBasedStatusBarAppearance','<false/>'); // never show the clock / Wi-Fi / battery over the game

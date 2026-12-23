@@ -1716,6 +1716,18 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 /* round 18: bigger blender pictures in the shop */
 #overlay .shopcard:not(.bmode):not(.storecard) .sitem.blitem>img{height:118px!important;max-width:100%;margin:-17px 0 -5px;position:relative;z-index:0}
 #overlay .shopcard .sitem.blitem>b{position:relative;z-index:1}
+/* round 24 */
+#stage>#toast{z-index:9500;max-width:1000px;text-align:center}
+.card.readcard{width:1040px;max-width:1040px;padding:26px 34px 20px}
+.readcard .rpage.sgrid{display:block;height:480px;max-height:480px;overflow-y:auto;text-align:left;font:700 21px/1.45 Nunito,sans-serif;padding:6px 18px;margin:0}
+.readcard .rpage h1{font-size:34px;margin:0 0 6px}.readcard .rpage h2{font-size:25px;margin:16px 0 4px;text-align:left}.readcard .rpage ul{margin:4px 0 4px 26px}
+#overlay .shopcard:not(.bmode):not(.storecard) .sgrid{padding-top:10px!important}
+#overlay .shopcard:not(.bmode):not(.storecard) .sitem{height:199px!important;padding:4px 6px 8px!important;gap:0!important}
+#overlay .shopcard:not(.bmode):not(.storecard) .sitem .buy{margin-top:auto!important}
+#overlay .shopcard:not(.bmode):not(.storecard) .sitem.blitem>img{height:108px!important;margin:-14px 0 -5px!important}
+#overlay .unlockcard .unl .ttl{font-size:44px!important;padding:0 52px;white-space:nowrap}
+.ipic:has(.inew:nth-child(2)) .ipt{max-width:300px}.ipic:has(.inew:nth-child(2)) .ipt b{font-size:36px}
+.appver{align-self:center;font:700 16px Nunito,sans-serif;opacity:.55}
 </style>
 
   <div id="loader">
@@ -1813,11 +1825,11 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
         <button class="btn" id="blendBtn" data-i18n="blend">BLEND!</button>
       </div>
     </div>
-    <div id="toast"></div>
   </section>
 
   <div id="adlayer" hidden></div>
   <div id="overlay" class="ov" hidden></div>
+  <div id="toast" role="status"></div>
 </div></div>
 
 
@@ -2128,7 +2140,7 @@ const levelOpen=(b,l)=>hasArt(b)&&reachable(b)&&(UNLOCK_ALL||l===0||stars(BEACHE
 
 /* ================= AUDIO ================= */
 let ac=null;
-function audio(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended'&&!(typeof bgQuiet!=='undefined'&&bgQuiet))ac.resume();return ac}
+function audio(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended'&&!window.__adMuted&&!(typeof bgQuiet!=='undefined'&&bgQuiet))ac.resume();return ac}
 let SFXG=null;const svol=()=>save.svol==null?1:save.svol,mvol=()=>save.mvol==null?.8:save.mvol,wvol=()=>save.wvol==null?.8:save.wvol;
 function sfxOut(c){if(!SFXG){SFXG=c.createGain();SFXG.connect(c.destination)}SFXG.gain.value=svol();return SFXG}
 function tone(f,d=.12,type='sine',v=.18,slide=0,delay=0){
@@ -2257,6 +2269,7 @@ function fit(){const st=$('#stage'),vv=window.visualViewport,W=Math.round(vv?vv.
   ['--mxl','--mxr'].forEach((v,i)=>st.style.setProperty(v,(Math.max(0,m[i]-(PHONE?Math.min(ins[i],38)+10:0))/K).toFixed(1)+'px'));
   // taller-than-16:9 screens: grow the controls into the spare room (up to +45% tray height, +20% buttons)
   const gy=Math.min(1.45,1+Math.max(0,m[3])/K/260);st.style.setProperty('--gy',gy.toFixed(3));st.style.setProperty('--gz',Math.min(gy,1.2).toFixed(3));
+  if(window.CUR==='map')requestAnimationFrame(()=>{try{mapTitle()}catch(e){}});
   st.style.setProperty('--mz',Math.min(1.35,(720+Math.max(0,m[2])/K+Math.max(0,m[3])/K)/720).toFixed(3))}
 if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(fit,30));
 addEventListener('orientationchange',()=>{[60,250,600,1200].forEach(t=>setTimeout(fit,t))});
@@ -2306,6 +2319,11 @@ function shareGame(back){const url=NATIVE?SHARE_URL:(location.href.split('#')[0]
 function resumeCount(){if(!G||G.over)return;G.paused=true;const el=document.createElement('div');el.className='cd rcd';$('#game').appendChild(el);let n=3;
   const tick=()=>{if(!G||G.over){el.remove();return}if(n===0){el.innerHTML='<span>GO!</span>';el.classList.add('go');el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');try{goSfx()}catch(e){}n=-1;setTimeout(tick,550);return}if(n<0){el.remove();G.paused=false;G.last=performance.now();return}
     el.innerHTML='<span>'+n+'</span>';el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');try{beep(3-n)}catch(e){}n--;setTimeout(tick,650)};tick()}
+const APPVER='1.2';
+function readPage(f,back){ // privacy / terms as a page inside the game; links are shown as plain text, so nothing leaves the game
+  fetch(f+'.html').then(r=>r.text()).then(t=>{const d=new DOMParser().parseFromString(t,'text/html');d.querySelectorAll('script,style,link,img').forEach(e=>e.remove());d.querySelectorAll('a').forEach(a=>a.replaceWith(a.textContent));
+    overlay(`<button class="xclose" id="rpx" aria-label="Close">×</button><div class="sgrid rpage">${d.body.innerHTML}</div><div class="btns"><button class="btn orange" id="rpb">BACK</button></div>`);
+    $('#overlay .card').classList.add('readcard');const x=()=>{sfx.pop();back()};$('#rpx').onclick=x;$('#rpb').onclick=x}).catch(()=>toast('Try again in a moment'))}
 function settings(inGame){ // gear: pause/settings with volume for music, sound and waves
   if(inGame){if(!G||G.over)return;G.paused=true}
   sfx.pop();
@@ -2314,7 +2332,7 @@ function settings(inGame){ // gear: pause/settings with volume for music, sound 
     <h2>${inGame?T('paused'):T('settings')}</h2>
     <div class="vols">${row('sn',spk(),T('sound'),svol(),!save.mute)}${row('sea',waveIc(),T('waves'),wvol(),save.sea!==false)}</div>
     ${save.noAds||!IAP_LIVE?'':`<div class="adsrow"><button class="noadsb" id="pads" aria-label="No ads">${adsIc()}<span>${T('noads')}</span></button></div>`}
-    <div class="btns setbot">${inGame?'':'<button class="privlink" id="privB">Privacy</button><button class="privlink" id="termsB">Terms</button>'}
+    <div class="btns setbot">${inGame?'':'<button class="privlink" id="privB">Privacy</button><button class="privlink" id="termsB">Terms</button><span class="appver">v'+APPVER+(adErr?' · '+adErr:'')+'</span>'}
       ${inGame?'<button class="btn blue" id="sag">NEW GAME</button><button class="btn orange" id="sh">'+T('home')+'</button><button class="btn" id="sx">'+T('ret')+'</button>':''}</div>`);
   $('#overlay .card').classList.add('setcard');
   $('#howBtn').onclick=()=>{sfx.pop();howTo(()=>settings(inGame))};
@@ -2331,8 +2349,8 @@ function settings(inGame){ // gear: pause/settings with volume for music, sound 
   ['sn','sea'].forEach(k=>$('#vs'+k).addEventListener('input',e=>e.target.style.setProperty('--p',e.target.value+'%')));
   ['sn','sea'].forEach(k=>$('#vs'+k).onchange=()=>{persist();if(k==='sn')sfx.pop()});
   if($('#shareB'))$('#shareB').onclick=()=>{sfx.pop();parentGate(()=>shareGame(()=>settings(inGame)),()=>settings(inGame))};
-  if($('#privB'))$('#privB').onclick=()=>{sfx.pop();parentGate(()=>{window.open('privacy.html','_blank');settings(inGame)},()=>settings(inGame))};
-  if($('#termsB'))$('#termsB').onclick=()=>{sfx.pop();parentGate(()=>{window.open('terms.html','_blank');settings(inGame)},()=>settings(inGame))};
+  if($('#privB'))$('#privB').onclick=()=>{sfx.pop();readPage('privacy',()=>settings(inGame))};
+  if($('#termsB'))$('#termsB').onclick=()=>{sfx.pop();readPage('terms',()=>settings(inGame))};
   if($('#pads'))$('#pads').onclick=()=>{sfx.pop();openStore()};
   if(inGame)$('#sag').onclick=()=>{sfx.pop();closeOv();const q=G.quick,b=G.bi,l=G.li;G.over=true;cancelAnimationFrame(raf);G.q.slice().forEach(c=>c.el.remove());q?startQuick():whenReady(BEACHES[b].bg,()=>start(b,l))};
   if(inGame)$('#sh').onclick=()=>{sfx.pop();closeOv();G.over=true;cancelAnimationFrame(raf);G.q.slice().forEach(c=>c.el.remove());show('title')};
@@ -2504,8 +2522,11 @@ function showUnlock(bi,done){ // celebration when a new beach opens on the map
   $('#overlay .card').classList.add('unlockcard');
   $('#ugo').onclick=()=>{sfx.pop();closeOv();done()};
 }
+function mapTitle(){ // the title takes the room between the buttons and the counters, whatever the screen shape
+  const h=$('#map .head h2'),a=$('#map .mapbtns'),b=$('#map .mapr');if(!h||!a.offsetWidth)return;const l=a.offsetLeft+a.offsetWidth+16,r=b.offsetLeft-16,w=h.offsetWidth;
+  h.style.setProperty('left',((l+r)/2)+'px','important');h.style.setProperty('transform',`translateX(-50%) scale(${Math.max(.4,Math.min(1,(r-l)/w)).toFixed(3)})`,'important')}
 function openMap(fresh){
-  show('map');$('#bank').textContent=save.bank;$('#mstars').textContent=starTotal();$('#mcups').textContent=save.cups|0;
+  show('map');requestAnimationFrame(mapTitle);$('#bank').textContent=save.bank;$('#mstars').textContent=starTotal();$('#mcups').textContent=save.cups|0;
   const W=MX*2+(BEACHES.length-1)*STEP+420;
   $('#mapWorld').style.width=W+'px';const deco=$('#mapDeco');deco.setAttribute('width',W);deco.setAttribute('viewBox',`0 0 ${W} 720`);deco.innerHTML=mapDeco(W);
   let cur=BEACHES.findIndex((b,bi)=>reachable(bi)&&!beachDone(bi));if(cur<0)cur=BEACHES.length-1;
@@ -2553,7 +2574,7 @@ function autoX(c){if(!c||c.querySelector('.xclose'))return;const x=document.crea
 function overlay(html,keep){const o=$('#overlay');const c=o.querySelector('.card');if(keep&&!o.hidden&&c){c.innerHTML=html;setTimeout(()=>autoX(c));return o}o.innerHTML=`<div class="card">${html}</div>`;const was=o.hidden;o.hidden=false;if(was)try{fit()}catch(e){}setTimeout(()=>autoX(o.querySelector('.card')));return o}
 const closeOv=()=>{$('#overlay').hidden=true;try{wallet()}catch(e){}try{fit()}catch(e){}
   setTimeout(()=>{if(G&&!G.over&&G.counting&&window.CUR==='game'&&$('#overlay').hidden&&!document.querySelector('#game .cd'))countdown(()=>{if(G&&!G.over){G.counting=false;G.last=performance.now()}});
-    if(G&&!G.over&&G.paused&&window.CUR==='game'&&$('#overlay').hidden&&(!$('#gotlayer')||$('#gotlayer').hidden)&&$('#adlayer').hidden){G.paused=false;G.last=performance.now()}},0)};
+    if(G&&!G.over&&G.paused&&!document.querySelector('.rcd')&&window.CUR==='game'&&$('#overlay').hidden&&(!$('#gotlayer')||$('#gotlayer').hidden)&&$('#adlayer').hidden){G.paused=false;G.last=performance.now()}},0)};
 const ingIcons=r=>R[r].ing.map(i=>`<img src="${A('i_'+i)}" alt="${ING[i]}" title="${ING[i]}">`).join('');
 
 function intro(bi,li){
@@ -2706,7 +2727,7 @@ function applyEvent(ev){G.ev=ev;G.lastEv=ev||G.lastEv;const E=QEV[ev];const pill
 function feverStart(){G.fever=8;$('#game').classList.add('fever');praise('SHAKE FEVER!','gold');try{sfx2.special()}catch(e){}}
 function quickUp(){
   G.qlvl++;G.lvlServed=0;const oldCap=G.cap;G.L=quickLevel(G.qlvl);applyCap();
-  const ev=pickEvent(G.qlvl);applyEvent(ev);
+  const ev=pickEvent(G.qlvl);applyEvent(ev);applyCap(); // again: a BIG ORDERS wave changes the menu, so the fruit tray must match it
   if(G.cap>oldCap)setTimeout(()=>{praise('+1 SLOT!','gold',1060,380);toast('Bigger shakes: up to '+G.cap+' ingredients!')},900);
   
   const bonus=20*G.qlvl;G.score+=bonus;
@@ -2731,7 +2752,7 @@ function start(bi,li,opt){
   const gb=document.querySelector('.goalbar');gb.querySelectorAll('.mark').forEach(m=>m.remove());
   const top=L.goals[2]*1.1;L.goals.forEach((g,i)=>{const m=document.createElement('img');m.className='mark';m.src=A('u_star');m.style.left=STARPOS[i]+'%';gb.appendChild(m)});
   G.ev=null;G.lastEv=null;G.fever=0;$('#game').classList.remove('fever','mystery');const evp=$('#evpill');if(evp)evp.hidden=true;
-  G.usedB={};G.on={};G.frozen=0;G.turbo=false;G.patMul=1;G.vipDone=false;$('#game').classList.remove('frozen','turbo');$('#combo').hidden=true;renderBoosts();applyDecor();applyStand();$('#blender').src=A(BL('empty'));
+  G.usedB={};G.on={};G.frozen=0;G.turbo=false;G.patMul=1;G.vipDone=false;$('#game').classList.remove('frozen','turbo');$('#blender').classList.remove('run');document.querySelectorAll('#game .newcup2,#game .praise,#game .lvlup,#game .rcd').forEach(e=>e.remove());$('#combo').hidden=true;renderBoosts();applyDecor();applyStand();$('#blender').src=A(BL('empty'));
   G.top=top;setReady(null);applyCap();setBoy('stand');if(G.quick)renderHearts();updHud();
   cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
   G.counting=true;const cd=()=>countdown(()=>{if(G&&!G.over){G.counting=false;G.last=performance.now()}});
@@ -2837,7 +2858,7 @@ function loop(now){
     if(G.spawnIn<=0&&(G.quick||G.t>2.5)){spawn();G.spawnIn=G.L.every*PACE*(0.8+Math.random()*0.4)}
     const front=G.q.find(c=>!c.leaving);
     G.q.forEach(c=>{if(c.leaving||!c.arrived)return;
-      if(!(G.frozen>0)&&!(c.special==='monkey'&&c!==front))c.p-=dt/(G.L.pat*PACE*(c.patF||1))*(c===front?1:.5)*(G.patMul||1); // people further back in line wait more patiently
+      if(!(G.frozen>0)&&!(c.special==='monkey'&&c!==front))c.p-=dt/(G.L.pat*PACE*(c.patF||1))*(c===front?1:.5)*(G.patMul||1)*(G.slow>0?.4:1); // people further back in line wait more patiently
       const bar=c.bar||(c.bar=c.el.querySelector('.pat i')); // moved, not resized: no page re-layout every frame
       const pp=Math.max(0,c.p),pk=Math.round(pp*400);if(pk!==c.pk){c.pk=pk;bar.style.transform=`translate3d(${((pp-1)*100).toFixed(2)}%,0,0)`}
       const bc=pp>.5?'var(--leaf)':pp>.25?'var(--sun)':'var(--coral)';if(bc!==c.bc){c.bc=bc;bar.style.background=bc}
@@ -2906,7 +2927,7 @@ function leave(c,happy){ // the customer steps out of line and walks off past th
   setTimeout(()=>moveTo(c,1330,()=>{c.el.remove();G.q=G.q.filter(x=>x!==c);layout()}),happy?150:400);
 }
 function angry(c){ // an unhappy customer walks away and you lose half the price of their shake
-  if(c.special==='monkey'){c.el.querySelector('.cust').src=A('c_'+c.who+'_wait');popup(c,'Bye!','neg');toast('The monkey ran away. No problem!');leave(c,false);return} // a bonus guest: missing him costs nothing
+  if(c.special==='monkey'){c.el.querySelector('.cust').src=A('c_'+c.who+'_wait');popup(c,'Bye!','neg');toast('It ran away. No problem!');leave(c,false);return} // a bonus guest: missing him costs nothing
   const pen=G.quick?0:Math.min(G.score,Math.round(base(c)*.5));
   G.score-=pen;G.missed++;sfx.wrong();if(!G.quick){G.combo=0;setCombo()}
   if(G.quick){G.combo=0;setCombo();G.lives--;renderHearts(G.lives);popup(c,'-1 ♥','neg');updHud();if(G.lives<=0){c.el.querySelector('.cust').src=A('c_'+c.who+'_wait');leave(c,false);return endQuick()}}
@@ -2937,7 +2958,7 @@ function serve(c){
       if(G.usedB)G.usedB[k]=false;setTimeout(()=>{if(!G||G.over)return;renderBoosts();praise('TREASURE! +1 '+BOOSTS[k].name.toUpperCase(),'gold',640,240)},300)}
     if(c.special==='mermaid'){setTimeout(()=>{if(!G||G.over)return;G.q.forEach(x=>{if(!x.leaving&&x!==c){x.mult=(x.mult||1)*2;x.el.classList.add('special')}});praise('MAGIC! LINE PAYS ×2','great',640,240)},300)}
     if(c.special==='genie'){setTimeout(()=>{if(!G||G.over)return;const n=G.q.find(x=>!x.leaving);if(n&&!G.ready&&!G.blending){G.jar=[];setReady(n.r);praise('WISH GRANTED!','gold',640,240);hint()}},700)}
-    if(c.special==='turtle'){setTimeout(()=>{if(!G||G.over)return;const old=G.patMul||1;G.patMul=old*.4;G.q.forEach(x=>{if(!x.leaving)x.p=Math.min(1,x.p+.3)});praise('SLOW-MO!','great',640,240);setTimeout(()=>{if(G)G.patMul=old},10000)},300)}
+    if(c.special==='turtle'){setTimeout(()=>{if(!G||G.over)return;const g=G;g.slow=(g.slow|0)+1;G.q.forEach(x=>{if(!x.leaving)x.p=Math.min(1,x.p+.3)});praise('SLOW-MO!','great',640,240);setTimeout(()=>{g.slow--},10000)},300)}
     if(c.special==='heart'){setTimeout(()=>{if(!G||G.over)return;if(G.quick){G.lives=Math.min(DIFF[G.diff].lives+1,G.lives+1);renderHearts()}else G.t+=10;praise(G.quick?'+1 ♥':'+10s','gold',640,240)},300)}
     if(c.special==='turbo'){setTimeout(()=>{if(!G||G.over)return;G.turbo=true;$('#game').classList.add('turbo');praise('TURBO BLENDER!','gold',640,240)},300)}
     if(c.special==='rain'){setTimeout(()=>{if(!G||G.over)return;G.score+=100;updHud();coinBurst(c.el);coinBurst(c.el);sfx.coin();praise('COIN RAIN! +100','gold',640,240)},300)}
@@ -2950,7 +2971,7 @@ function serve(c){
     // the customer smiles first, then the coins fly to the counter
     c.el.querySelector('.cust').src=A('c_'+c.who+'_joy');G.hold=(G.hold||0)+pay;
     setTimeout(()=>{popup(c,'+'+pay);coinBurst(c.el);sfx.coin();G.hold=Math.max(0,(G.hold||0)-pay);updHud()},120);
-    if(G.quick&&++G.lvlServed>=qNeed(G.qlvl))setTimeout(()=>!G.over&&quickUp(),1000);
+    if(G.quick&&++G.lvlServed>=qNeed(G.qlvl)&&!G.upping){const g=G;g.upping=true;setTimeout(()=>{g.upping=false;if(G===g&&!g.over)quickUp()},1000)}
     setReady(null);setBoy('cheer');setTimeout(()=>!G.ready&&!G.blending&&setBoy('stand'),900);
     leave(c,true);
   }else{shake(c);sfx.wrong();toast(T('notmine'));G.combo=0;setCombo()}
@@ -2990,9 +3011,9 @@ function setReady(r){
 }
 $('#blendBtn').onclick=()=>{nudgeBlend(false);clearTimeout(G&&G.nudgeT);
   if(!G||!G.jar.length||G.blending||G.ready)return;
-  G.blending=true;renderJar();$('#blender').src=A(BL('run'));$('#blender').classList.add('run');setBoy('mix');noise(.55);
+  G.blending=true;renderJar();$('#blender').src=A(BL('run'));$('#blender').classList.add('run');setBoy('mix');noise(.55);const g=G;
   setTimeout(()=>{
-    if(!G)return;G.blending=false;$('#blender').classList.remove('run');
+    if(G!==g)return;G.blending=false;$('#blender').classList.remove('run');
     const key=[...G.jar].sort().join();
     const hit=Object.keys(R).find(r=>[...R[r].ing].sort().join()===key);
     G.jar=[];$('#blender').src=A(BL('empty'));
@@ -3011,7 +3032,7 @@ $('#jar').onclick=e=>{const x=e.target.closest('.x');if(!x||!G||G.blending||G.re
   G.jar.splice(+x.dataset.k,1);sfx.pop();renderJar();hint();if(!G.jar.length)$('#blender').src=A(BL('empty'))};
 $('#trash').onclick=()=>{if(!G||G.blending)return;$('#trash').classList.remove('trblink');G.jar=[];setReady(null);setBoy('stand');sfx.pop();hint()};
 
-let tt=0;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1300)}
+let tt=0;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),Math.min(2800,Math.max(1400,String(m).length*60)))}
 
 $('#pauseBtn').onclick=()=>{if(!G||G.over||G.counting)return;
   if(G.paused&&$('#overlay').hidden&&!document.querySelector('.rcd')){G.paused=false;G.last=performance.now();return} // safety: never stay paused with no menu open
@@ -3031,7 +3052,7 @@ function endQuick(){
       sv.setAttribute('viewBox',`0 0 ${w} ${h}`);sv.setAttribute('width',w);sv.setAttribute('height',h);rc.setAttribute('x',3);rc.setAttribute('y',3);rc.setAttribute('width',w-6);rc.setAttribute('height',h-6);rc.setAttribute('rx',(h-6)/2);
       requestAnimationFrame(()=>requestAnimationFrame(()=>rc.classList.add('go')));
       G.cdT=setTimeout(()=>{if(!$('#wc')||$('#wc').disabled)return;cdw.classList.add('gone')},6000)}
-    const wc=$('#wc');if(wc)wc.onclick=()=>{wc.disabled=true;clearTimeout(G.cdT);showRewarded(()=>{closeOv();save.bank-=G.earned;persist();G.continued=true;G.over=false;G.lives=1;renderHearts();G.last=performance.now();raf=requestAnimationFrame(loop)})};
+    const wc=$('#wc');if(wc)wc.onclick=()=>{wc.disabled=true;clearTimeout(G.cdT);showRewarded(()=>{closeOv();save.bank-=G.earned;persist();G.continued=true;G.over=false;G.lives=1;renderHearts();G.last=performance.now();resumeCount();raf=requestAnimationFrame(loop)})};
     $('#qh').onclick=()=>{sfx.pop();closeOv();show('title')};
     $('#qa').onclick=()=>{sfx.pop();closeOv();headStart(startQuick)};
   },900);
@@ -3065,11 +3086,11 @@ function end(){
     $('#overlay .card').classList.add('endcard');$('#overlay .card').classList.toggle('lose',s===0);setTimeout(()=>{const a=$('#stCn'),b=$('#stKn');if(a){countUp(a,num(a),save.bank);sfx.coin()}if(b)countUp(b,num(b),save.cups|0)},1300);if($('#overlay .stargate'))$('#overlay .card').classList.add('tight');
     document.querySelectorAll('#overlay .bigstars img').forEach((im,i)=>{if(i<s)setTimeout(()=>{im.classList.add('on');tone(660+i*220,.12,'triangle',.2);tone(990+i*220,.18,'triangle',.16,1,.08)},450+i*650)});
     $('#rm').onclick=()=>{sfx.pop();closeOv();G.q.slice().forEach(c=>c.el.remove());const go=()=>unlock>=0?showUnlock(unlock,()=>openMap(unlock)):openMap();const g2=()=>nb.length?showBadges(nb.slice(),go):go();sigNew?showSig(sigNew,G.B,g2):g2()};
-    const resc=()=>{closeOv();G.rescued=true;G.over=false;G.t=15;G.last=performance.now();save.bank-=G.earned;persist();praise('+15s','gold');raf=requestAnimationFrame(loop)};
+    const resc=()=>{closeOv();G.rescued=true;G.over=false;G.t=15;G.last=performance.now();save.bank-=G.earned;persist();praise('+15s','gold');updHud();resumeCount();raf=requestAnimationFrame(loop)};
     if($('#rsB'))$('#rsB').onclick=()=>{save.boosts.time--;resc()};
     if($('#rsC'))$('#rsC').onclick=()=>{if(save.bank-G.earned<RESCUE){sfx.wrong();toast('Not enough coins: watch the video instead!');return}save.bank-=RESCUE;resc()};
-    if($('#rsV'))$('#rsV').onclick=()=>showRewarded(resc);
-    if($('#rsc')){const rc=$('#rsc');setTimeout(()=>{if(rc.isConnected&&!G.rescued){rc.classList.add('gone');setTimeout(()=>rc.remove(),450)}},6000)}
+    if($('#rsV'))$('#rsV').onclick=()=>{clearTimeout(G.rsT);const b=$('#rsV');b.disabled=true;showRewarded(resc)};
+    if($('#rsc')){const rc=$('#rsc');G.rsT=setTimeout(()=>{if(rc.isConnected&&!G.rescued){rc.classList.add('gone');setTimeout(()=>rc.remove(),450)}},6000)}
     const openCh=(el,kind)=>{const c0=save.bank,k0=save.cups|0;const pz=chestPrize(kind,G.earned);persist();
       const dC=save.bank-c0,dK=(save.cups|0)-k0;
       const fly=()=>{if(dC>0)flyTo(el,$('#stC'),'u_coin',8,()=>{const e=$('#stCn');countUp(e,num(e),save.bank)});
@@ -3331,7 +3352,7 @@ function openDaily(){
     </div></div></div>`);
   $('#overlay .card').classList.add('dailycard');
   $('#dx').onclick=()=>{sfx.pop();closeOv();dailyDot()};
-  const cl=$('#claim');if(cl)cl.onclick=()=>{d.claimed=true;const b0=save.bank;save.bank+=TASK_PRIZE;persist();cl.disabled=true;flyTo(cl,$('#wallet .pill'),'u_coin',8,()=>{countUp($('#wcoins'),b0,save.bank);openDaily();dailyDot()})};
+  const cl=$('#claim');if(cl)cl.onclick=()=>{d.claimed=true;const b0=save.bank;save.bank+=TASK_PRIZE;persist();cl.disabled=true;flyTo(cl,$('#wallet .pill'),'u_coin',8,()=>{countUp($('#wcoins'),b0,save.bank);if($('#overlay .dailycard')&&!$('#overlay').hidden)openDaily();dailyDot()})};
   let spinning=false;
   const doSpin=()=>{if(spinning)return;spinning=true;const sb=$('#spin');if(sb)sb.disabled=true;
     const y=new Date();y.setDate(y.getDate()-1);if(save.lastDay!==dayKey()){save.streak=save.lastDay===dayKey(y)?(save.streak||0)+1:1;save.lastDay=dayKey()}save.wheelDay=dayKey();
@@ -3343,7 +3364,7 @@ function openDaily(){
     let fired=false;const fin=()=>{if(fired)return;fired=true;spinning=false;ww.classList.remove('spinning');if(!document.body.contains(ww))return;sfx.win();
       const b0=save.bank-(p.t==='coins'?p.v*x2:0)-(pass?500:0);const wc=$('#wcoins');if(wc)wc.textContent=b0;
       gotIt({img:p.t==='coins'?'ic_bag':BOOSTS[p.v].ic,name:p.t==='coins'?'+'+(p.v*x2)+' coins':BOOSTS[p.v].name+(x2>1?' ×2':''),sub:wheelReady()?'':'Free spin every day, and a FREE SPIN with a video every hour!'},()=>{
-        const after=()=>{wallet();dailyDot();openDaily()};
+        const after=()=>{wallet();dailyDot();if($('#overlay .dailycard')&&!$('#overlay').hidden)openDaily()};
         if(p.t==='coins'||pass)flyTo($('#ww'),$('#wallet .pill'),'u_coin',10,()=>{countUp($('#wcoins'),b0,save.bank);sfx.coin();setTimeout(after,650)});
         else flyTo($('#ww'),$('#boostBtn'),BOOSTS[p.v].ic,3,()=>{const bb=$('#boostBtn');if(bb){bb.classList.remove('wbump');void bb.offsetWidth;bb.classList.add('wbump')}sfx.coin();setTimeout(after,400)})});dailyDot()};
     ww.addEventListener('transitionend',fin,{once:true});setTimeout(fin,4200)};
@@ -3492,16 +3513,18 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!NATIVE&&!/cl
 const ADMOB=NATIVE?((window.Capacitor.Plugins&&window.Capacitor.Plugins.AdMob)||(window.Capacitor.registerPlugin&&window.Capacitor.registerPlugin('AdMob'))||null):null;
 const ADS_LIVE=!!ADMOB; // full-screen ads between levels only in the app
 const IAP_LIVE=!NATIVE; // paid items stay hidden in the app until Google Play Billing is connected
-let adReady=false,adLoaded=false,adLoading=null,adIniting=null,adErr='';
+let adReady=false,adLoaded=false,adAt=0,adTries=0,adRe=0,adLoading=null,adIniting=null,adErr='';
 // one video is loaded ahead of time, so a tap on a video button can show it right away
 const adCode=e=>{try{const c=e&&(e.code!=null?e.code:(e.data&&e.data.code));return c!=null?String(c):''}catch(x){return ''}};
 function adInit(){if(!ADMOB)return Promise.resolve(false);if(adReady)return Promise.resolve(true);if(adIniting)return adIniting;
   adIniting=ADMOB.initialize({initializeForTesting:ADCFG.testing,tagForChildDirectedTreatment:true,tagForUnderAgeOfConsent:true,maxAdContentRating:'General'})
     .then(()=>{adReady=true;adIniting=null;setTimeout(adPreload,800);return true}).catch(e=>{adIniting=null;adErr='i'+adCode(e);return false});return adIniting}
-function adPreload(){if(!ADMOB||!adReady)return Promise.resolve(false);if(adLoaded)return Promise.resolve(true);if(adLoading)return adLoading;
+function adPreload(){if(!ADMOB||!adReady)return Promise.resolve(false);clearTimeout(adRe);if(adLoaded&&Date.now()-adAt<50*60000)return Promise.resolve(true);adLoaded=false; // a loaded video goes stale after an hour
+  if(adLoading)return adLoading;
   adLoading=ADMOB.prepareRewardVideoAd({adId:ADCFG.rewarded,isTesting:ADCFG.testing,npa:true})
-    .then(()=>{adLoaded=true;adErr='';adLoading=null;return true}).catch(e=>{adLoaded=false;adErr=adCode(e);adLoading=null;return false});return adLoading}
-if(ADMOB)adInit();
+    .then(()=>{adLoaded=true;adAt=Date.now();adTries=0;adErr='';adLoading=null;return true}).catch(e=>{adLoaded=false;adErr=adCode(e);adLoading=null;
+      clearTimeout(adRe);adRe=setTimeout(adPreload,Math.min(600000,30000*Math.pow(2,adTries++)));return false});return adLoading}
+if(ADMOB){adInit();addEventListener('online',()=>adInit().then(ok=>{if(ok){adTries=0;adPreload()}}))}
 function adPause(on){if(on){window.__adMuted=true;try{ac&&ac.suspend()}catch(e){}}else{window.__adMuted=false;try{ac&&ac.resume()}catch(e){}}}
 // if a video can't load, the button that asked for it becomes tappable again (so the player can try later)
 let adBtn=null;document.addEventListener('pointerdown',e=>{const b=e.target&&e.target.closest&&e.target.closest('button');if(b)adBtn=b},true);
@@ -3512,15 +3535,18 @@ function showRewarded(done){ // "watch a video to get a reward"
   if(save.noAds){done&&done();return}
   if(ADMOB){if(adBusy)return;adBusy=true;let over=false,got=false;const hs=[];
     const off=()=>{hs.forEach(h=>{try{h&&h.then?h.then(x=>x&&x.remove&&x.remove()):h&&h.remove&&h.remove()}catch(e){}});hs.length=0};
-    const finish=()=>{over=true;adBusy=false;clearTimeout(tm);adWait(false);off();adPause(false);adLoaded=false;setTimeout(adPreload,1500)};
-    const fail=()=>{if(over)return;if(!adLoaded)adLoading=null;finish();adRetry();toast('No video right now. Try again soon!'+(adErr?' ('+adErr+')':''))};
+    const finish=()=>{over=true;adBusy=false;clearTimeout(tm);document.removeEventListener('pointerdown',poke,true);adWait(false);off();adPause(false);adLoaded=false;setTimeout(adPreload,1500)};
+    const fail=()=>{if(over)return;if(!adLoaded)adLoading=null;finish();adRetry();toast(navigator.onLine===false?'No internet. Connect and try again!':'No video right now. Try again soon!')};
+    const closed=()=>{if(over)return;finish();if(got){sfx.coin();done&&done()}else{adRetry();toast('Watch the whole video to get the prize!')}};
+    // a real video covers the whole screen: if a tap reaches the game, the video is gone, so never stay stuck behind it
+    let shownAt=0;const poke=()=>{if(!over&&shownAt&&performance.now()-shownAt>4000){got?closed():fail()}};
     const tm=setTimeout(fail,15000); // never leave the player stuck on "loading"
     adWait(true);
     adInit().then(ok=>ok?adPreload():false).then(ok=>{if(over)return;if(!ok){fail();return}
-      clearTimeout(tm);adWait(false);adPause(true);
+      clearTimeout(tm);adPause(true);shownAt=performance.now();document.addEventListener('pointerdown',poke,true); // the spinner stays under the video, so nothing can be tapped by mistake
       hs.push(ADMOB.addListener('onRewardedVideoAdReward',()=>{got=true}));
       hs.push(ADMOB.addListener('onRewardedVideoAdFailedToShow',e=>{adErr='s'+adCode(e);fail()}));
-      hs.push(ADMOB.addListener('onRewardedVideoAdDismissed',()=>{if(over)return;finish();if(got){sfx.coin();done&&done()}else{adRetry();toast('Watch the whole video to get the prize!')}}));
+      hs.push(ADMOB.addListener('onRewardedVideoAdDismissed',()=>setTimeout(closed,120)));
       adLoaded=false;ADMOB.showRewardVideoAd().then(r=>{if(r&&r.amount!=null)got=true}).catch(e=>{adErr='s'+adCode(e);fail()})});
     return}
   if(NATIVE){adRetry();toast('No video right now. Try again soon!');return} // in the app: never a fake video
@@ -3617,12 +3643,17 @@ function restorePurchases(){ // in the app this asks Google Play / the App Store
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!G.over&&!G.paused)$('#pauseBtn').click()});
 // all sound stops when the app goes to the background (home button, app switch, screen off) and comes back when it returns
 var bgQuiet=false;
-const quiet=on=>{bgQuiet=on;try{if(!ac)return;if(on){if(ac.state==='running')ac.suspend()}else if(ac.state==='suspended')ac.resume()}catch(e){}};
+const quiet=on=>{bgQuiet=on;try{if(!ac)return;if(on){if(ac.state==='running')ac.suspend()}else if(ac.state!=='running'&&!window.__adMuted)ac.resume()}catch(e){}};
 document.addEventListener('visibilitychange',()=>quiet(document.hidden));
 document.addEventListener('pause',()=>{quiet(true);if(G&&!G.over&&!G.paused)$('#pauseBtn').click()}); // Capacitor: app went to the background
 document.addEventListener('resume',()=>quiet(false)); // Capacitor: app is back
 addEventListener('pagehide',()=>quiet(true));addEventListener('pageshow',()=>quiet(false));
-try{const AppP=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;if(AppP&&AppP.addListener)AppP.addListener('appStateChange',s=>quiet(!s.isActive))}catch(e){}
+try{const AppP=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;if(AppP&&AppP.addListener){AppP.addListener('appStateChange',s=>quiet(!s.isActive));
+  // Android back button: closes the window that is open, pauses a level, goes back from the map; on the home screen it leaves the game
+  AppP.addListener('backButton',()=>{const vis=e=>e&&!e.hidden&&e.offsetParent!==null,gl=$('#gotlayer');if(!$('#adlayer').hidden||$('#loader'))return;
+    if(gl&&!gl.hidden){$('#gotok').click();return}const z=[...document.querySelectorAll('.hzoom')].find(vis);if(z){z.querySelector('.hzback').click();return}
+    if(!$('#overlay').hidden){const x=$('#overlay .xclose');if(x)x.click();return}if(!$('#prizes').hidden){$('#prizeBack').click();return}
+    if(window.CUR==='game'){$('#pauseBtn').click();return}if(window.CUR==='map'){$('#backTitle').click();return}if(AppP.minimizeApp)AppP.minimizeApp()})}}catch(e){}
 })();
 </script>
 
