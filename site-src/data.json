@@ -1,0 +1,208 @@
+{
+"fruits": [
+[
+"f_watermelon",
+"Big Watermelon",
+"🍉 BIG ×2.5",
+"#3fa535",
+"Always orders the biggest shake on the menu, and pays 2.5 times the coins."
+],
+[
+"f_dragon",
+"Magic Dragon Fruit",
+"✨ MAGIC ×2",
+"#c06bd8",
+"Serve it and everyone waiting in line pays double!"
+],
+[
+"f_coconut",
+"Chill Coconut",
+"😌 ZEN",
+"#2aa6db",
+"Serve it and the whole line becomes calm and patient again."
+],
+[
+"f_mango",
+"Party Mango",
+"🎉 FEVER",
+"#ff6b3d",
+"Serve it fast and it starts SHAKE FEVER: double coins for a few seconds!"
+],
+[
+"f_cherry",
+"Cherry Rush",
+"⚡ RUSH ×3",
+"#e8402a",
+"In a big hurry, but pays 3 times the coins!"
+],
+[
+"f_blueberry",
+"Frosty Blueberry",
+"❄️ FREEZE",
+"#3b5bdb",
+"Serve it and time freezes for 6 seconds."
+],
+[
+"f_grape",
+"Mystery Grape",
+"❓ MYSTERY ×2",
+"#8a4fe0",
+"You can\\'t see what it wants: guess the shake from its name! Pays double, and if it runs away you lose nothing."
+],
+[
+"f_peach",
+"Sleepy Peach",
+"💤 SLOW-MO",
+"#ff8a65",
+"Serve it and the whole line waits much longer for 10 seconds."
+],
+[
+"f_lime",
+"Lucky Lime",
+"💚 +1 HEART",
+"#3fa535",
+"Serve it and you get an extra heart!"
+],
+[
+"f_papaya",
+"Treasure Papaya",
+"🎁 TREASURE",
+"#b8701a",
+"Serve it and it gives you a free power-up!"
+],
+[
+"f_apple",
+"Turbo Apple",
+"🚀 TURBO",
+"#d8261a",
+"Serve it and your blender goes super fast until the end of the level!"
+],
+[
+"f_strawberry",
+"Super Strawberry",
+"👑 GOLDEN ×3",
+"#e0a000",
+"Pays 3 times the coins for the shake!"
+],
+[
+"f_pear",
+"Coin Rain Pear",
+"💰 COIN RAIN",
+"#e0a000",
+"Serve it and it rains 100 bonus coins!"
+],
+[
+"f_grapefruit",
+"Grapefruit Pop",
+"🥤 +10 CUPS",
+"#ff6b8a",
+"Serve it and you get 10 cups for the Cup Shop!"
+],
+[
+"f_melon",
+"Wishing Melon",
+"🌟 WISH",
+"#2aa6db",
+"Serve it and your next shake makes itself, like magic!"
+],
+[
+"f_pineapple",
+"Pineapple King",
+"👑 KING ×4",
+"#e0a000",
+"Pays 4 times the coins, but it hates waiting: be quick!"
+]
+],
+"beaches": [
+[
+"Maya Bay",
+"Phi Phi Islands, Thailand",
+"maya"
+],
+[
+"Kuta Beach",
+"Bali, Indonesia",
+"bali"
+],
+[
+"Bondi Beach",
+"Sydney, Australia",
+"bondi"
+],
+[
+"Bora Bora",
+"French Polynesia",
+"borabora"
+],
+[
+"Waikiki",
+"Honolulu, Hawaii",
+"waikiki"
+],
+[
+"Pier 39",
+"San Francisco, USA",
+"pier39"
+],
+[
+"Venice Beach",
+"Los Angeles, USA",
+"venicebeach"
+],
+[
+"Playa Delfines",
+"Cancún, Mexico",
+"cancun"
+],
+[
+"South Beach",
+"Miami, USA",
+"miami"
+],
+[
+"Copacabana",
+"Rio de Janeiro, Brazil",
+"rio"
+],
+[
+"Boulders Beach",
+"Cape Town, South Africa",
+"capetown"
+],
+[
+"Anse Source d'Argent",
+"Seychelles",
+"seychelles"
+],
+[
+"Maldives Lagoon",
+"Maldives",
+"maldives"
+],
+[
+"Jumeirah Beach",
+"Dubai, UAE",
+"dubai"
+],
+[
+"Tel Aviv Beach",
+"Israel",
+"telaviv"
+],
+[
+"Santorini",
+"Greece",
+"santorini"
+],
+[
+"Grand Canal",
+"Venice, Italy",
+"venice"
+],
+[
+"Brighton Beach",
+"Brighton, England",
+"brighton"
+]
+]
+}
