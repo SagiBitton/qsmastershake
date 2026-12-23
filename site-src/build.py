@@ -51,22 +51,12 @@ def head(t,d,css,search):return f'''<!doctype html>
 <meta name="theme-color" content="#ffb52e"><link rel="icon" href="a/icon.png"><link rel="apple-touch-icon" href="a/icon.png">
 <link rel="stylesheet" href="a/site.css">{css}</head>'''
 from PIL import Image
-import math
-def wave(top,bot,amp,h,seed):
-    # one 900px tile: round troughs, sharper crests, foam that is thick on the crest and fades in the trough
-    W=900;n=3
-    def y(x):
-        t=2*math.pi*(x/W*n)+.55*math.sin(2*math.pi*x/W+seed);return amp*(1-((1+math.sin(t))/2)**1.7)*(1+.22*math.sin(2*math.pi*x/W+seed*2))+12
-    xs=range(0,W+1,10);top_=[(x,y(x)) for x in xs]
-    foam=[(x,yy+4+13*(1-(yy-12)/(amp*1.25))**2+2.2*math.sin(x/W*2*math.pi*22)) for x,yy in top_]
-    P=lambda pts:'L'.join(f'{x} {v:.1f}' for x,v in pts);curve='M'+P(top_)
-    line=lambda d,o,w:f"%3Cpath d='M{P([(x,yy*.8+d) for x,yy in top_])}' fill='none' stroke='white' stroke-opacity='{o}' stroke-width='{w}' stroke-linecap='round' stroke-dasharray='110 60 46 84' /%3E"
-    q=lambda c:c.replace('#','%23')
-    s=f"%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {W} {h}' preserveAspectRatio='none'%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='{q(top)}'/%3E%3Cstop offset='1' stop-color='{q(bot)}'/%3E%3C/linearGradient%3E%3Cpath d='{curve}V{h}H0z' fill='url(%23g)'/%3E{line(38,.38,5)}{line(74,.2,4)}%3Cpath d='{curve}L{P(foam[::-1])}z' fill='white' fill-opacity='.95'/%3E%3C/svg%3E"
-    return f'url(&quot;data:image/svg+xml,{s}&quot;)'
-def layer(hp,t,w,*a):return f'<i class="wv" style="height:{hp}%;--t:{t}s;--w:{w}s;background-image:{wave(*a)}"></i>'
+def wave(c,o=1):
+    svg=f"%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 100' preserveAspectRatio='none'%3E%3Cpath d='M0 26C60 26 60 4 120 4S180 26 240 26 300 4 360 4 420 26 480 26V100H0z' fill='{c.replace('#','%23')}' fill-opacity='{o}'/%3E%3Cpath d='M0 26C60 26 60 4 120 4S180 26 240 26 300 4 360 4 420 26 480 26' fill='none' stroke='white' stroke-opacity='.75' stroke-width='5'/%3E%3C/svg%3E"
+    return f'url(&quot;data:image/svg+xml,{svg}&quot;)'
+def layer(hp,t,c,o=1):return f'<i class="wv" style="height:{hp}%;--t:{t}s;background-image:{wave(c,o)}"></i>'
 BOAT='<svg class="boat" style="left:{l}%;animation-delay:-{d}s;{x}" viewBox="0 0 160 170" aria-hidden="true"><g stroke="#3b2416" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M80 128V10"/><path d="M86 16C128 44 138 84 134 112H86z" fill="{a}"/><path d="M86 62c24 4 40 8 50 12" stroke-width="0"/><path d="M72 34C44 58 32 88 32 112H72z" fill="{b}"/><path d="M80 10l22 7-22 8z" fill="#ffd23f"/><path d="M14 124H148C142 152 124 162 108 162H52C32 162 18 146 14 124z" fill="#c98645"/><path d="M20 138H143" stroke="#fff" stroke-width="6"/></g></svg>'
-SEA=layer(100,34,-1,'#6fe0dc','#35bfcf',58,300,0)+BOAT.format(l=9,d=1,x='',a='#ff6b57',b='#fff')+BOAT.format(l=80,d=3,x='width:clamp(60px,7.5vw,116px);',a='#ffd23f',b='#7ddb4c')+layer(76,25,-3,'#45d0dc','#1fa8cc',52,240,1.7)+layer(53,18,-2,'#2dbfdb','#1492c4',46,170,3.1)+layer(30,13,-4,'#22b0d8','#0f83ba',34,100,4.4)
+SEA=layer(100,9,'#35c6de',.9)+layer(67,7,'#1fb2d2',.95)+layer(41,5.5,'#0fa3c9')
 POST=[('maya','Maya Bay','Thailand'),('santorini','Santorini','Greece'),('rio','Copacabana','Brazil'),('waikiki','Waikiki','Hawaii'),('borabora','Bora Bora','Polynesia')]
 CARDS=''.join(f'<button class="pc" aria-label="{n}, {w}" style="--p:url(a/b_{i}.webp);--c:{["#2f4fc4","#d8261a"][k%2]}"><span class="ph"></span><i class="fr"></i><span class="ph" style="--p:none"><b class="out">{n}</b><small>{w}</small></span><img class="so" src="a/ps_{i}.webp" alt=""><i class="pm"><small>★ {w.upper()} ★</small><b>COLLECTED</b><small>{n.upper()}</small></i></button>' for k,(i,n,w) in enumerate(POST))+f'<a class="pc my dl" href="{IOS}" aria-label="Where next? Get the game"><span class="ph"></span><i class="fr"></i><span class="ph" style="background:none"><b class="out">???</b></span><img class="so" src="a/ps_venice.webp" alt=""><i class="pm"><b>Find out!</b></i></a>'
 SHOW=['cairns','?rio','whitehaven','halong','?bali','komodo','?santorini','waikiki']
@@ -77,7 +67,7 @@ from PIL import Image
 def blender(i):
     w,h=Image.open(f'site/a/bls_{i}.webp').size
     return f'<button aria-label="Blender: switch it on" style="aspect-ratio:{w/3:.0f}/{h};background-image:url(a/bls_{i}.webp)"></button>'
-T={'FRUITS':''.join(tap(f[0],-k*.37).replace(f'_0.webp','_2.webp') for k,f in enumerate(D['fruits'])),'BLENDERS':''.join(blender(i) for i in [18,12,23,20,16,7,9,14]),
+T={'FRUITS':''.join(tap(f[0],-k*.37).replace(f'_0.webp','_2.webp') for k,f in enumerate(D['fruits'])),'BLENDERS':''.join(blender(i) for i in [18,12,23,20,16,7,9,22,17,21,5,14]),
 'SHIP':BOAT.format(l=0,d=0,x='',a='#ff6b57',b='#fff').replace('class="boat"','class="ship"').replace('left:0%;animation-delay:-0s;','animation-delay:-12s;'),
 'MEDALS':''.join(f'<div><img src="a/badge_{i}.webp" alt="" width="170" height="176"><b class="out">{n}</b></div>' for i,n in [('asia','Asia'),('oceania','Oceania'),('americas','Americas'),('africa','Africa'),('mideast','Middle East'),('europe','Europe')]),
 'STORES':stores(),'MAIL':MAIL,'IOS':IOS,'PLAY':PLAY,'SEA':SEA,'CARDS':CARDS,'CUPS':CUPS,'FANS':''.join(map(tap,['tiger','bear','otter'])),

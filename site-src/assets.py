@@ -51,7 +51,7 @@ for s in range(0,len(L),30):
         im=Image.open(G+f'cup_{c}.webp').convert('RGBA');im=im.crop(im.getbbox());z=min(168/im.width,256/im.height);im=im.resize((round(im.width*z),round(im.height*z)),Image.LANCZOS);o.paste(im,(k%5*176+(176-im.width)//2,k//5*264+260-im.height))
     o.save(O+f'cups{s//30}.webp',quality=84,method=6)
 for i in pick:im=Image.open(G+f'bg_{i}.webp').convert('RGB');im.thumbnail((1100,1100));im.save(O+f'b_{i}.webp',quality=76,method=6)
-for n in ['load','map']:Image.open(G+f'bg_{n}.webp').convert('RGB').save(O+f'bg_{n}.webp',quality=76,method=6)
+for n in ['load','map','bondi','waikiki']:Image.open(G+f'bg_{n}.webp').convert('RGB').save(O+f'bg_{n}.webp',quality=76,method=6)
 Image.open(G+'bg_borabora.webp').convert('RGB').save(O+'bg_bora.webp',quality=76,method=6)
 for n in ['sign_chalk','postcard']+['cup_sig_'+c for c in ['cairns','rio','whitehaven','halong','bali','komodo','santorini','waikiki']]:shutil.copy(G+n+'.webp',O+n+'.webp')
 shutil.copy(G+'chalk-700.woff2',O+'chalk-700.woff2')
