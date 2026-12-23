@@ -5,13 +5,14 @@ G='game/a/';O='site/a/';src=open('game/index.html',encoding='utf8').read()
 strip={k:list(map(int,v.split(','))) for k,v in re.findall(r'"?(\w+)"?:\[(\d+,\s*\d+,\s*\d+)\]',src[src.index('const CSTRIP={'):][:9000])}
 def pose(n,k,h=230):
     w=strip[n];im=Image.open(G+f'cs_{n}.webp').convert('RGBA');x=sum(w[:k]);c=im.crop((x,0,x+w[k],im.height));c=c.crop(c.getbbox());c=c.resize((round(c.width*h/250),round(c.height*h/250)),Image.LANCZOS);c.save(O+f'{n}_{k}.webp',quality=84,method=6)
-for n in ['bear','otter','flamingo','penguin','tiger','cat','parrot','capybara','octopus','monkey']:
+for n in ['bear','otter','flamingo','penguin','tiger','cat','parrot','capybara','octopus','monkey','whale','fox','jelly','crab','turtle','bshark','orca','surfer','snorkel','koala2']:
     pose(n,0);pose(n,2)
 fr=re.findall(r"\{id:'(f_\w+)',name:'([^']+)',pow:'\w+',tag:'([^']+)',col:'([^']+)',desc:'((?:[^'\\]|\\.)*)'",src);assert len(fr)==16
 for f in fr:pose(f[0],2,200)
 b=re.findall(r"\{id:'\w+',name:(?:'([^']*)'|\"([^\"]*)\"),where:(?:'([^']*)'|\"([^\"]*)\"),bg:'bg_(\w+)'",src);assert len(b)==67
 b=[(x[0] or x[1],x[2] or x[3],x[4]) for x in b]
 pick=['maya','bali','bondi','borabora','waikiki','pier39','venicebeach','cancun','miami','rio','capetown','seychelles','maldives','dubai','telaviv','santorini','venice','brighton']
+n_id={x:x for x in pick}
 sel=[next(x for x in b if x[2]==p) for p in pick]
 for n,w,i in sel:
     im=Image.open(G+f'bg_{i}.webp').convert('RGB');im.thumbnail((640,640));im.save(O+f'b_{i}.webp',quality=78,method=6)
@@ -20,7 +21,23 @@ im=Image.open(G+'logo.webp');print('logo',im.size);im.thumbnail((820,820));im.sa
 for n in ['aw_main','u_star','u_coin','cup_rainbow','lcup_full','i_strawberry','i_mango','i_banana','i_kiwi','i_blueberry','i_orange','i_pineapple','i_watermelon']:
     shutil.copy(G+n+'.webp',O+n+'.webp')
 print('aw',Image.open(G+'aw_main.webp').size)
-for f in ['font_lilita','font_nunito700','font_nunito900']:shutil.copy(G+f+'.woff',O+f+'.woff')
+# art of the playable page
+for n in ['blend_empty','blend_full','blend_run','sp_red','sp_orange','sp_yellow','sp_green','sp_purple','fx_confetti','fx_burst','lcup_empty','cup_sig_maya','cup_sig_bali','cup_sig_rio','cup_sig_santorini','cup_sig_venicebeach']:
+    shutil.copy(G+n+'.webp',O+n+'.webp')
+for n in ['maya','bali','rio','santorini','venicebeach']:
+    im=Image.open(G+f'bg_{n}.webp').convert('RGB');im.save(O+f'bg_{n}.webp',quality=74,method=6)
+for n,w,i in sel:
+    im=Image.open(G+f'ps_{n_id[i]}.webp').convert('RGBA');im.thumbnail((400,170));im.save(O+f'ps_{i}.webp',quality=82,method=6)
+for i in [18,12,23,20,16,7,9,22,17,21,5,14]: # three frames, re-laid in equal cells
+    m=re.search(r'"bls_%d":\[(\d+),\[\["[^"]+",(\d+)\],\["[^"]+",(\d+)\],\["[^"]+",(\d+)\]\]'%i,src);w=list(map(int,m.groups()[1:]));im=Image.open(G+f'bls_{i}.webp').convert('RGBA');c=max(w)+8
+    o=Image.new('RGBA',(c*3,im.height));x=0
+    for k,a in enumerate(w):o.paste(im.crop((x,0,x+a,im.height)),(k*c+(c-a)//2,0));x+=a
+    o.resize((round(c*.8)*3,272),Image.LANCZOS).save(O+f'bls_{i}.webp',quality=84,method=6)
+for n in ['boy_cheer','girl_cheer']:
+    im=Image.open(G+n+'.webp').convert('RGBA');im.save(O+n+'.webp',quality=84,method=6)
+for n in ['lcup_empty','lcup_full']:
+    im=Image.open(G+n+'.webp');im.resize((154,260),Image.LANCZOS).save(O+n+'.webp',quality=86,method=6)
+shutil.copy(G+'chest_open.webp',O+'chest_open.webp')
 Image.open('game/icon-512.png').convert('RGB').resize((192,192),Image.LANCZOS).save(O+'icon.png')
 im=Image.open('branding/feature_graphic_1024x500.png').convert('RGB');im.save(O+'share.jpg',quality=86)
 for s in ['p1','p2','p3','p4','p5','shop','souv','map']:
