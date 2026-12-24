@@ -5,7 +5,7 @@ G='game/a/';O='site/a/';src=open('game/index.html',encoding='utf8').read()
 strip={k:list(map(int,v.split(','))) for k,v in re.findall(r'"?(\w+)"?:\[(\d+,\s*\d+,\s*\d+)\]',src[src.index('const CSTRIP={'):][:9000])}
 def pose(n,k,h=230):
     w=strip[n];im=Image.open(G+f'cs_{n}.webp').convert('RGBA');x=sum(w[:k]);c=im.crop((x,0,x+w[k],im.height));c=c.crop(c.getbbox());c=c.resize((round(c.width*h/250),round(c.height*h/250)),Image.LANCZOS);c.save(O+f'{n}_{k}.webp',quality=84,method=6)
-for n in ['bear','otter','flamingo','penguin','tiger','cat','parrot','capybara','octopus','monkey','whale','fox','jelly','crab','turtle','bshark','orca','surfer','snorkel','koala2','beard']:
+for n in ['bear','otter','flamingo','penguin','tiger','cat','parrot','capybara','octopus','monkey','whale','fox','jelly','crab','turtle','bshark','orca','surfer','snorkel','koala2','beard','shirt','sunnies']:
     pose(n,0);pose(n,2)
 fr=re.findall(r"\{id:'(f_\w+)',name:'([^']+)',pow:'\w+',tag:'([^']+)',col:'([^']+)',desc:'((?:[^'\\]|\\.)*)'",src);assert len(fr)==16
 for f in fr:pose(f[0],2,250)
@@ -59,3 +59,5 @@ for n in ['asia','oceania','americas','africa','mideast','europe']:shutil.copy(G
 for i in ['maya','santorini','rio','waikiki','borabora','venice']:shutil.copy(G+f'ps_{i}.webp',O+f'ps_{i}.webp')
 for i in ['bali','halong','maya','venice','amalfi','santorini','bondi','whitehaven','borabora','pier39','cancun','rio','paje','capetown','seychelles','dubaimarina','telaviv','dubai']: # square pictures of the continents
     im=Image.open(G+f'bg_{i}.webp').convert('RGB');h=im.height;x={'maya':560,'santorini':60,'rio':520,'bali':80,'pier39':300,'telaviv':60,'dubai':60,'bondi':150}.get(i,(im.width-h)//2);im.crop((x,0,x+h,h)).resize((300,300),Image.LANCZOS).save(O+f't_{i}.webp',quality=80,method=6)
+for f in ['f_strawberry','f_pineapple']:pose(f,0,250)
+shutil.copy('site-src/play.mp4',O+'play.mp4') # real Super Hard gameplay; play.jpg is its first frame (ffmpeg -frames:v 1)
