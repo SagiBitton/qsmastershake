@@ -5,10 +5,10 @@ G='game/a/';O='site/a/';src=open('game/index.html',encoding='utf8').read()
 strip={k:list(map(int,v.split(','))) for k,v in re.findall(r'"?(\w+)"?:\[(\d+,\s*\d+,\s*\d+)\]',src[src.index('const CSTRIP={'):][:9000])}
 def pose(n,k,h=230):
     w=strip[n];im=Image.open(G+f'cs_{n}.webp').convert('RGBA');x=sum(w[:k]);c=im.crop((x,0,x+w[k],im.height));c=c.crop(c.getbbox());c=c.resize((round(c.width*h/250),round(c.height*h/250)),Image.LANCZOS);c.save(O+f'{n}_{k}.webp',quality=84,method=6)
-for n in ['bear','otter','flamingo','penguin','tiger','cat','parrot','capybara','octopus','monkey','whale','fox','jelly','crab','turtle','bshark','orca','surfer','snorkel','koala2']:
+for n in ['bear','otter','flamingo','penguin','tiger','cat','parrot','capybara','octopus','monkey','whale','fox','jelly','crab','turtle','bshark','orca','surfer','snorkel','koala2','beard']:
     pose(n,0);pose(n,2)
 fr=re.findall(r"\{id:'(f_\w+)',name:'([^']+)',pow:'\w+',tag:'([^']+)',col:'([^']+)',desc:'((?:[^'\\]|\\.)*)'",src);assert len(fr)==16
-for f in fr:pose(f[0],2,200)
+for f in fr:pose(f[0],2,250)
 b=re.findall(r"\{id:'\w+',name:(?:'([^']*)'|\"([^\"]*)\"),where:(?:'([^']*)'|\"([^\"]*)\"),bg:'bg_(\w+)'",src);assert len(b)==67
 b=[(x[0] or x[1],x[2] or x[3],x[4]) for x in b]
 pick=['maya','bali','bondi','borabora','waikiki','pier39','venicebeach','cancun','miami','rio','capetown','seychelles','maldives','dubai','telaviv','santorini','venice','brighton']
@@ -51,9 +51,11 @@ for s in range(0,len(L),30):
         im=Image.open(G+f'cup_{c}.webp').convert('RGBA');im=im.crop(im.getbbox());z=min(168/im.width,256/im.height);im=im.resize((round(im.width*z),round(im.height*z)),Image.LANCZOS);o.paste(im,(k%5*176+(176-im.width)//2,k//5*264+260-im.height))
     o.save(O+f'cups{s//30}.webp',quality=84,method=6)
 for i in pick:im=Image.open(G+f'bg_{i}.webp').convert('RGB');im.thumbnail((1100,1100));im.save(O+f'b_{i}.webp',quality=76,method=6)
-for n in ['load','map','bondi','waikiki']:Image.open(G+f'bg_{n}.webp').convert('RGB').save(O+f'bg_{n}.webp',quality=76,method=6)
+for n in ['load','map','bondi','waikiki','seychelles']:Image.open(G+f'bg_{n}.webp').convert('RGB').save(O+f'bg_{n}.webp',quality=76,method=6)
 Image.open(G+'bg_borabora.webp').convert('RGB').save(O+'bg_bora.webp',quality=76,method=6)
 for n in ['sign_chalk','postcard']+['cup_sig_'+c for c in ['cairns','rio','whitehaven','halong','bali','komodo','santorini','waikiki']]:shutil.copy(G+n+'.webp',O+n+'.webp')
 shutil.copy(G+'chalk-700.woff2',O+'chalk-700.woff2')
 for n in ['asia','oceania','americas','africa','mideast','europe']:shutil.copy(G+f'badge_{n}.webp',O+f'badge_{n}.webp')
 for i in ['maya','santorini','rio','waikiki','borabora','venice']:shutil.copy(G+f'ps_{i}.webp',O+f'ps_{i}.webp')
+for i in ['bali','halong','maya','venice','amalfi','santorini','bondi','whitehaven','borabora','pier39','cancun','rio','paje','capetown','seychelles','dubaimarina','telaviv','dubai']: # square pictures of the continents
+    im=Image.open(G+f'bg_{i}.webp').convert('RGB');h=im.height;x={'maya':560,'santorini':60,'rio':520,'bali':80,'pier39':300,'telaviv':60,'dubai':60,'bondi':150}.get(i,(im.width-h)//2);im.crop((x,0,x+h,h)).resize((300,300),Image.LANCZOS).save(O+f't_{i}.webp',quality=80,method=6)
