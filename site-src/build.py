@@ -1,3 +1,4 @@
+import re
 # builds site/*.html. Run from the project folder: python3 site-src/build.py
 import json,html,datetime
 D=json.load(open('site-src/data.json',encoding='utf8'));e=html.escape
@@ -79,9 +80,13 @@ T={'SEA2':SEA2,'RING':''.join(map(fruit,['f_pineapple','f_mango','f_strawberry',
 'CROWD':''.join(tap(n,k*.16) for k,n in enumerate(['bear','flamingo','penguin','cat','capybara','fox','surfer','monkey'])),
 'LEGAL':''.join(f'<a href="{h}">{t}</a>' for h,t in LEGAL)}
 body=open('site-src/index.html',encoding='utf8').read()
+import base64,io
+def lq(m):
+    im=Image.open(f'site/a/{m[1]}.webp').convert('RGB').resize((32,18),Image.LANCZOS);o=io.BytesIO();im.save(o,'WEBP',quality=60);return 'background:url(data:image/webp;base64,'+base64.b64encode(o.getvalue()).decode()+') center/cover'
+body=re.sub(r'\{\{LQ:(\w+)\}\}',lq,body)
 for k,v in T.items():body=body.replace('{{'+k+'}}',v)
 assert '{{' not in body,body[body.index('{{'):][:40]
-APPLE='<meta name="apple-itunes-app" content="app-id=6828295199">'  # Safari on iPhone shows its own small download strip
+APPLE=''.join(f'<link rel="preload" as="image" href="a/{x}.webp" fetchpriority="high">' for x in ['bg_maya','logo','tiger_0','sunnies_0','shirt_0'])+'<link rel="preload" as="font" type="font/woff" href="a/dynapuff.woff" crossorigin><meta name="apple-itunes-app" content="app-id=6828295199">'  # Safari on iPhone shows its own small download strip
 index=head('QSMaster Shake.io','Blend fruit shakes for funny customers on real beaches around the world. A free game for kids and families.',APPLE,'Short, playful landing page of QSMaster Shake.io, a free smoothie-stand game for kids. A giant logo with store buttons over a playable beach stand, an adventure around the continents, postcards with passport stamps, secret shakes and blenders. Bright summer cartoon look.').replace('<link rel="stylesheet" href="a/site.css">','<link rel="stylesheet" href="a/stores.css">')+body
 open('site/index.html','w',encoding='utf8').write(index)
 WHO=f'Manono &amp; Play (Sagi Oz Bitton)';ML=f'<a href="mailto:{MAIL}">{MAIL}</a>'
