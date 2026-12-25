@@ -1,0 +1,53 @@
+import json,os,shutil,zipfile,html
+TAG='#QSMasterShake #smoothie #mobilegame #iphonegames #ipadgames #familygames #casualgame #indiegame #beachvibes #cutegames'
+LINK='Free on the App Store, link in bio. Google Play coming soon!'
+R=[('reel1','כמה מהר אתה יודע לשייק?','How fast can YOU shake? 🥤 Super Hard mode is no joke: the customers just keep coming.\nTell us your best score 👇','כמה מהר אתם יודעים לשייק? 🥤 ברמה הכי קשה הלקוחות פשוט לא מפסיקים להגיע.\nכתבו לנו את השיא שלכם 👇'),
+('reel2','לאן נוסעים?','Where to next? 🌴 Every beach has its own special shake, and a stamp for your collection.\nWhich beach would you pick?','לאן נוסעים? 🌴 לכל חוף יש שייק מיוחד משלו וחותמת לאוסף.\nאיזה חוף הייתם בוחרים?'),
+('reel3','איזה MEGA fruit אתה?','Which MEGA fruit are you? 🍓🐉🍉🍍 Comment 1, 2, 3 or 4!','איזה MEGA fruit אתם? 🍓🐉🍉🍍 כתבו 1, 2, 3 או 4!'),
+('reel4','טאפ, בלנד, סרב','Tap. Blend. Serve. PERFECT! 🐯 So easy to learn, so hard to put down.','לוחצים, טוחנים, מגישים. PERFECT! 🐯 לומדים בשנייה, קשה להפסיק.'),
+('reel5','גם על אייפד','Big screen, bigger smoothies 📱 Shark, unicorn, dragon or ice cream: which blender is yours?','מסך גדול, שייקים גדולים יותר 📱 כריש, חד־קרן, דרקון או גלידה: איזה בלנדר שלכם?')]
+C=[('play',5,'איך מכינים שייק מושלם','The perfect shake in 3 easy steps 👉 Swipe!','השייק המושלם ב־3 צעדים 👉 החליקו!'),('trip',7,'חמישה חופים','5 beaches you can visit without leaving the sofa 🏖️ Save this one for your next (virtual) holiday.','חמישה חופים שאפשר לבקר בהם בלי לקום מהספה 🏖️ שמרו לחופשה הבאה.'),('mega',6,'ה-MEGA fruits','Meet the MEGA fruits 🍍 Each one has its own super-power. Who is your favourite?','תכירו את ה-MEGA fruits 🍍 לכל אחד יש כוח משלו. מי האהוב עליכם?'),('who',6,'איזה לקוח אתה?','Which customer are you? 😹 Tag a friend who is definitely #2.','איזה לקוח אתם? 😹 תייגו חבר שהוא בטוח מספר 2.')]
+P=[('Let’s shakeeee!','Let’s SHAKEEEE!! 🐯🥤 Your beach stand is open.','יאללה לשייק! 🐯🥤 הדוכן שלכם על החוף נפתח.'),('Super Hard','Can you handle Super Hard? 🔥 Tag someone who thinks they can.','תעמדו ברמה הכי קשה? 🔥 תייגו מישהו שבטוח שכן.'),('על הטאבלט','Play it BIG 📱 Looks even better on an iPad.','משחקים בגדול 📱 על אייפד זה נראה עוד יותר טוב.'),('איזה בלנדר אתה?','Which blender are you? 🦈🦄🐉 Comment your number!','איזה בלנדר אתם? 🦈🦄🐉 כתבו את המספר!'),('השייקים הסודיים','Every beach hides a secret shake 🤫 How many will you find?','כל חוף מחביא שייק סודי 🤫 כמה תמצאו?'),('להורים','For the parents 💛 No pop-up ads, no sign-up, no chat, and it works offline.','להורים 💛 בלי פרסומות קופצות, בלי הרשמה, בלי צ׳אט, ועובד גם בלי אינטרנט.'),('תות נגד אננס','Team Strawberry 🍓 or Team Pineapple 🍍? Pick your side!','צוות תות 🍓 או צוות אננס 🍍? בחרו צד!'),('יצא לאייפון ולאייפד','Out now on iPhone and iPad 🎉','עכשיו באייפון ובאייפד 🎉'),('מה היית מזמין?','Order up! 🐨 What goes in YOUR shake?','הזמנה מוכנה! 🐨 מה נכנס לשייק שלכם?')]
+cap=lambda e:e+'\n\n'+LINK+'\n'+TAG
+hcap=lambda h:h+'\n\nחינם ב־App Store, הקישור בביו. בקרוב גם ב־Google Play!\n'+TAG
+items=[];txt=[]
+F={};O='out/';
+def put(src,dst):F[dst]=O+src
+def names():
+    for i,(k,t,e,h) in enumerate(R,1):put(k+'.mp4',f'1 Reels/Reel {i}.mp4');put(k+'_cover.jpg',f'1 Reels/Reel {i} cover.jpg')
+    for i in range(1,10):put(f'post{i}.jpg',f'2 Posts/Post {i}.jpg')
+    for i,(k,n,*_) in enumerate(C,1):
+        for j in range(1,n+1):put(f'{k}_{j}.jpg',f'3 Carousels/Carousel {i}/{j}.jpg')
+    for i in range(1,4):put(f'story{i}.jpg',f'4 Stories/Story {i}.jpg')
+    put('profile.jpg','5 Profile/Profile picture.jpg')
+    for k in ['game','beaches','shakes','fruits','friends']:put(f'cover_{k}.jpg',f'5 Profile/Highlight {k}.jpg')
+    put('appstore_iphone.mp4','6 Store videos/App Store iPhone 1920x886.mp4');put('appstore_ipad.mp4','6 Store videos/App Store iPad 1600x1200.mp4');put('trailer.mp4','6 Store videos/Google Play YouTube trailer.mp4')
+names()
+for i,(k,t,e,h) in enumerate(R,1):txt.append((f'Reel {i}: {t}',cap(e),hcap(h)))
+for i,(t,e,h) in enumerate(P,1):txt.append((f'Post {i}: {t}',cap(e),hcap(h)))
+for i,(k,n,t,e,h) in enumerate(C,1):txt.append((f'Carousel {i}: {t}',cap(e),hcap(h)))
+open('captions.txt','w',encoding='utf8').write('\n\n========================\n\n'.join(f'{t}\n\n--- English ---\n{e}\n\n--- עברית ---\n{h}' for t,e,h in txt))
+z=zipfile.ZipFile('/home/claude/QSMasterShake_Instagram_images.zip','w',zipfile.ZIP_STORED)
+for d,s in F.items():
+    if not d.endswith('.mp4'):z.write(s,d)
+z.write('captions.txt','Captions.txt');z.close()
+# the page
+esc=html.escape
+def box(t,e,h):return f'<div class="cap"><div class="tabs"><button class="on">English</button><button>עברית</button></div><pre dir="ltr">{esc(e)}</pre><pre dir="rtl" hidden>{esc(h)}</pre><button class="cp">העתקת הטקסט</button></div>'
+T={t.split(':')[0]:(e,h) for t,e,h in txt}
+for f in list(F.values()):shutil.copy(f,'kit/a/'+os.path.basename(f))
+H='''<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QSMaster Shake: ערכת אינסטגרם</title><meta name="claude:search" content="Hebrew media kit page for the game QSMaster Shake.io: five reels, four carousels, nine posts, stories, profile covers and store videos to save, each with a caption to copy in English and Hebrew."><style>
+:root{color-scheme:light;--ink:#3b2416}*{box-sizing:border-box}body{margin:0;background:#fff6df;color:var(--ink);font:500 17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}header{text-align:center;padding:26px 16px 18px;background:linear-gradient(#5fd3f7,#bdeefb)}header img{width:min(300px,70vw);height:auto}h1{font-size:28px;margin:8px 0 2px}header p{margin:0 auto;max-width:620px}nav{position:sticky;top:0;z-index:5;display:flex;gap:8px;overflow-x:auto;padding:10px 14px;background:#fff6dfee;border-bottom:2px solid #ecd9a8}nav a{flex:none;background:#fff;border:2px solid var(--ink);border-radius:99px;padding:8px 16px;color:var(--ink);text-decoration:none;font-weight:700}
+section{max-width:1240px;margin:auto;padding:26px 16px 10px}h2{margin:0 0 4px;font-size:25px}.how{margin:0 0 16px;color:#6d4c33}.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:20px}.k{background:#fff;border-radius:18px;padding:12px;box-shadow:0 3px 12px rgba(90,50,10,.12);min-width:0}.k h3{margin:8px 4px;font-size:18px}.k video,.k>img{width:100%;height:auto;border-radius:12px;display:block;background:#eee}
+.c{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:12px;direction:ltr}.c img{flex:0 0 88%;width:88%;height:auto;scroll-snap-align:center;border-radius:12px}.wide{grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr))}.sm{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.cap pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:15px;background:#fff8e6;border-radius:10px;padding:10px 12px;margin:8px 0}.tabs{display:flex;gap:6px;margin-top:8px}button{font:inherit;font-weight:700;min-height:44px;border-radius:12px;border:2px solid var(--ink);background:#fff;color:var(--ink);padding:6px 14px;cursor:pointer}.tabs .on{background:#ffd23f}.cp{width:100%;background:#3ba52c;color:#fff;border-color:#1d5c17}footer{height:40px}
+</style></head><body><header><img src="a/logo.webp" alt="QSMaster Shake.io" width="1019" height="455"><h1>ערכת האינסטגרם</h1><p>לחיצה ארוכה על תמונה או סרטון בטלפון שומרת אותם. הטקסט לכל פוסט מוכן להעתקה.</p></header>
+<nav><a href="#r">רילסים</a><a href="#c">קרוסלות</a><a href="#p">פוסטים</a><a href="#s">סטוריז</a><a href="#h">פרופיל</a><a href="#v">סרטונים לחנויות</a></nav>'''
+H+='<section id="r"><h2>רילסים</h2><p class="how">אנכי, 13 עד 14 שניות, עם מוזיקה וצלילים.</p><div class="g">'+''.join(f'<div class="k"><video src="a/{k}.mp4" poster="a/{k}_cover.jpg" controls playsinline preload="none" width="1080" height="1920"></video><h3>{i}. {t}</h3>{box(t,*T[f"Reel {i}"])}</div>' for i,(k,t,e,h) in enumerate(R,1))+'</div></section>'
+H+='<section id="c"><h2>קרוסלות</h2><p class="how">מעלים את התמונות לפי הסדר. החליקו לצד כדי לראות.</p><div class="g">'+''.join(f'<div class="k"><div class="c">'+''.join(f'<img src="a/{k}_{j}.jpg" alt="" loading="lazy" width="1080" height="1350">' for j in range(1,n+1))+f'</div><h3>{i}. {t} ({n} תמונות)</h3>{box(t,*T[f"Carousel {i}"])}</div>' for i,(k,n,t,e,h) in enumerate(C,1))+'</div></section>'
+H+='<section id="p"><h2>פוסטים</h2><p class="how">תמונה אחת לכל פוסט, 1080 על 1350.</p><div class="g">'+''.join(f'<div class="k"><img src="a/post{i}.jpg" alt="" loading="lazy" width="1080" height="1350"><h3>{i}. {t}</h3>{box(t,*T[f"Post {i}"])}</div>' for i,(t,e,h) in enumerate(P,1))+'</div></section>'
+H+='<section id="s"><h2>סטוריז</h2><p class="how">השארתי מקום ריק למדבקה: קישור בראשון, סקר בשני ושאלה בשלישי.</p><div class="g sm">'+''.join(f'<div class="k"><img src="a/story{i}.jpg" alt="" loading="lazy" width="1080" height="1920"></div>' for i in (1,2,3))+'</div></section>'
+H+='<section id="h"><h2>תמונת פרופיל והיילייטס</h2><p class="how">תמונת פרופיל ועטיפות לחמישה היילייטס.</p><div class="g sm"><div class="k"><img src="a/profile.jpg" alt="" loading="lazy" width="1080" height="1080"></div>'+''.join(f'<div class="k"><img src="a/cover_{k}.jpg" alt="" loading="lazy" width="1080" height="1920"></div>' for k in ['game','beaches','shakes','fruits','friends'])+'</div></section>'
+H+='<section id="v"><h2>סרטונים לחנויות</h2><p class="how">לאפל: המשחק על כל המסך, בלי מסגרת טלפון. לגוגל: סרטון עם הטלפון, שמעלים ליוטיוב.</p><div class="g wide">'+''.join(f'<div class="k"><video src="a/{f}.mp4" controls playsinline preload="metadata"></video><h3>{t}</h3></div>' for f,t in [('appstore_iphone','App Store, אייפון'),('appstore_ipad','App Store, אייפד'),('trailer','Google Play, דרך יוטיוב')])+'</div></section><footer></footer>'
+H+='''<script>document.querySelectorAll('.cap').forEach(c=>{const b=c.querySelectorAll('.tabs button'),p=c.querySelectorAll('pre');b.forEach((x,i)=>x.onclick=()=>{b.forEach((y,j)=>{y.classList.toggle('on',i===j);p[j].hidden=i!==j})});const k=c.querySelector('.cp');k.onclick=async()=>{const t=[...p].find(x=>!x.hidden);let ok=false;try{await navigator.clipboard.writeText(t.textContent);ok=true}catch(e){const r=document.createRange();r.selectNodeContents(t);const s=getSelection();s.removeAllRanges();s.addRange(r);try{ok=document.execCommand('copy')}catch(e){}}k.textContent=ok?'הועתק!':'סמנתי את הטקסט, העתיקו אותו';setTimeout(()=>k.textContent='העתקת הטקסט',1800)}});const vs=[...document.querySelectorAll('video')];vs.forEach(v=>v.onplay=()=>vs.forEach(o=>o!==v&&o.pause()))</script></body></html>'''
+shutil.copy('../qsmastershake/site/a/logo.webp','kit/a/logo.webp');open('kit/index.html','w',encoding='utf8').write(H)
