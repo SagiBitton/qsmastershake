@@ -42,7 +42,7 @@ a.store:hover{transform:translateY(-3px)}.store span{display:flex;flex-direction
 '''
 open('site/a/stores.css','w').write(STO);open('site/a/site.css','w').write(CSS);open('site/a/doc.css','w').write(DOC)
 LEGAL=[('terms.html','Terms of use'),('privacy.html','Privacy policy'),('support.html','Support'),('support.html#delete','Delete my data'),('accessibility.html','Accessibility')]
-FOOT='<footer><nav aria-label="Legal and support">'+''.join(f'<a href="{h}">{t}</a>' for h,t in LEGAL)+f'</nav><p>© 2026 QSMaster Shake.io · Manono &amp; Play · Sagi Oz Bitton<br><a href="mailto:{MAIL}">{MAIL}</a></p></footer>'
+FOOT='<footer><nav aria-label="Legal and support">'+''.join(f'<a href="{h}">{t}</a>' for h,t in LEGAL)+f'</nav><p>© 2026 QSMaster Shake.io · Manono &amp; Play<br><a href="mailto:{MAIL}">{MAIL}</a></p></footer>'
 def head(t,d,css,search):return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>{t}</title>
 <meta name="claude:search" content="{search}">
@@ -58,14 +58,13 @@ def layer(hp,t,c,o=1):return f'<i class="wv" style="height:{hp}%;--t:{t}s;backgr
 SEA=layer(100,9,'#35c6de',.9)+layer(67,7,'#1fb2d2',.95)+layer(41,5.5,'#0fa3c9')
 POST=[('maya','Maya Bay','Thailand'),('santorini','Santorini','Greece')]
 CARDS=''.join(f'<button class="pc" aria-label="{n}, {w}" style="--p:url(a/b_{i}.webp);--c:{["#2f4fc4","#d8261a"][k%2]}"><span class="ph"></span><i class="fr"></i><span class="ph" style="--p:none"><b class="out">{n}</b><small>{w}</small></span><img class="so" src="a/ps_{i}.webp" alt=""><i class="pm"><small>★ {w.upper()} ★</small><b>COLLECTED</b><small>{n.upper()}</small></i></button>' for k,(i,n,w) in enumerate(POST))+f'<a class="pc my dl" href="{IOS}" aria-label="Where next? Get the game"><span class="ph"></span><i class="fr"></i><span class="ph" style="background:none"><b class="out">???</b></span><img class="so" src="a/ps_venice.webp" alt=""><i class="pm"><b>Find out!</b></i></a>'
-SHOW=['cairns','?rio','whitehaven','halong','?bali','komodo','?santorini','waikiki']
-CUPS=''.join(f'<a class="q dl" href="{IOS}" aria-label="A secret shake. Find it in the game"><img src="a/cup_sig_{c[1:]}.webp" alt=""><b class="out">?</b></a>' if c[0]=='?' else f'<button aria-label="A special shake"><img src="a/cup_sig_{c}.webp" alt=""></button>' for c in SHOW)
+def cup(c):return f'<a class="q dl" href="{IOS}" aria-label="A secret shake. Find it in the game"><img src="a/cup_sig_{c[1:]}.webp" alt=""><b class="out">?</b></a>' if c[0]=='?' else f'<button class="cp" aria-label="A special shake"><img src="a/cup_sig_{c}.webp" alt=""></button>'
 IGS='<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r=".6" fill="currentColor"/></svg>'
 tap=lambda n,d=0:f'<button class="tap" style="animation-delay:{d:.2f}s" aria-label="{n.replace("f_","").capitalize()}"><img src="a/{n}_2.webp" data-j="a/{n}_0.webp" alt=""></button>'
 from PIL import Image
 def blender(i):
     q=i<0;i=abs(i);w,h=Image.open(f'site/a/bls_{i}.webp').size;x=f'<i style="aspect-ratio:{w/3:.0f}/{h};background-image:url(a/bls_{i}.webp)"></i>'
-    return f'<a class="q dl" href="{IOS}" aria-label="A secret blender. Find it in the game">{x}<b class="out">?</b></a>' if q else f'<button aria-label="Blender: switch it on">{x}</button>'
+    return f'<a class="q dl" href="{IOS}" aria-label="A secret blender. Find it in the game">{x}<b class="out">?</b></a>' if q else f'<button class="bd" aria-label="Blender: switch it on">{x}</button>'
 CARD={'f_pineapple':('×4','#ffd84a'),'f_strawberry':('×3','#ff9a9a'),'f_dragon':('×2','#ff9ad5'),'f_watermelon':('×2.5','#a8ec8c')}
 POW={f[0]:[f[1],f[2],f[4],*CARD[f[0]]] for f in D['fruits'] if f[0] in CARD}  # names and powers come from the game
 def fruit(f):
@@ -73,16 +72,18 @@ def fruit(f):
     n,_,_,t,c=POW[f];return f'<button data-f="{f}" style="--c:{c}" aria-label="{n}"><img src="a/{f}_2.webp" alt=""><em>{t}</em></button>'
 CONT=[('asia','Asia',['bali','halong','maya']),('europe','Europe',['venice','amalfi','santorini']),('oceania','Oceania',['bondi','whitehaven','borabora']),('americas','Americas',['pier39','cancun','rio']),('africa','Africa',['paje','capetown','seychelles']),('mideast','Middle East',['dubaimarina','telaviv','dubai'])]
 SHIP="""<div class="ship" aria-hidden="true"><div class="in"><svg viewBox="0 0 300 190"><g class="foam" fill="#fff"><circle cx="8" cy="160" r="15"/><circle cx="-18" cy="166" r="11"/><circle cx="-42" cy="162" r="8"/><circle cx="-62" cy="168" r="5"/></g><g stroke="#3b2416" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M96 112V40M200 112V40"/><path d="M82 42C88 20 100 12 116 12H184C200 12 210 22 216 42z" fill="#fff"/><path d="M109 14L104 42H126L130 12zM150 12V42H172L168 12zM190 13L194 42H216C210 22 202 14 190 13z" fill="#ff6b57" stroke-width="0"/><path d="M82 42C88 20 100 12 116 12H184C200 12 210 22 216 42z" fill="none"/></g></svg><img src="a/otter_2.webp" alt=""><svg viewBox="0 0 300 190"><g stroke="#3b2416" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M206 108L232 80H244L240 108z" fill="#bff1ff"/><path d="M12 106H206C244 106 274 92 294 74C286 130 256 168 206 168H54C28 168 14 142 12 106z" fill="#ff6b57"/><path d="M18 128H270C276 120 281 112 285 102" stroke="#fff" stroke-width="11" fill="none"/><path d="M2 96H24V134H2z" fill="#ffd23f"/></g><path class="foam" d="M20 172C60 158 90 182 130 170S210 182 270 160C250 186 200 192 130 190S40 190 20 172z" fill="#fff"/></svg></div></div>"""
-T={'FRUITS':''.join(map(fruit,['f_strawberry','f_mango','f_dragon','f_cherry','f_watermelon'])),'POW':json.dumps(POW,ensure_ascii=False),'BLENDERS':''.join(map(blender,[18,16,12,-23,-20,17,5,14])),'SHIP':SHIP,
+SEA2=layer(100,7,'#8be4e6',.9)+layer(70,5.5,'#3cc4dc',.95)+layer(42,4.5,'#1fa9cf')
+T={'SEA2':SEA2,'FRUITS':''.join(map(fruit,['f_strawberry','f_mango','f_dragon','f_cherry','f_watermelon'])),'POW':json.dumps(POW,ensure_ascii=False),'SHELF':''.join(blender(x) if isinstance(x,int) else cup(x) for x in ['cairns',18,'?rio','whitehaven',16,-23,'halong',5,'?bali',17,'komodo',-20,14,'waikiki',12]),'SHIP':SHIP,
 'CLUSTERS':''.join(f'<button class="cl" aria-label="{n}">'+''.join(f'<i class="p{k}" style="--u:url(a/t_{x}.webp)"></i>' for k,x in enumerate(v))+f'<img src="a/badge_{i}.webp" alt=""><b class="out">{n}</b></button>' for i,n,v in CONT),
-'STORES':stores(),'MAIL':MAIL,'IOS':IOS,'PLAY':PLAY,'SEA':SEA,'CARDS':CARDS,'CUPS':CUPS,'FANS':''.join(map(tap,['tiger','bear','otter'])),
+'STORES':stores(),'MAIL':MAIL,'IOS':IOS,'PLAY':PLAY,'SEA':SEA,'CARDS':CARDS,'FANS':''.join(map(tap,['tiger','bear','otter'])),
 'INSTA':f'<a class="rb" href="{INSTA}" target="_blank" rel="noopener" aria-label="Instagram">{IGS}</a>' if INSTA else f'<span class="ig"><button class="rb" id="ig" aria-label="Instagram, coming soon">{IGS}</button><span class="tip" role="status">Coming soon!</span></span>',
 'CROWD':''.join(tap(n,k*.16) for k,n in enumerate(['bear','flamingo','penguin','cat','capybara','fox','surfer','monkey'])),
 'LEGAL':''.join(f'<a href="{h}">{t}</a>' for h,t in LEGAL)}
 body=open('site-src/index.html',encoding='utf8').read()
 for k,v in T.items():body=body.replace('{{'+k+'}}',v)
 assert '{{' not in body,body[body.index('{{'):][:40]
-index=head('QSMaster Shake.io','Blend fruit shakes for funny customers on real beaches around the world. A free game for kids and families.','','Short, playful landing page of QSMaster Shake.io, a free smoothie-stand game for kids. A giant logo with store buttons over a playable beach stand, an adventure around the continents, postcards with passport stamps, secret shakes and blenders. Bright summer cartoon look.').replace('<link rel="stylesheet" href="a/site.css">','<link rel="stylesheet" href="a/stores.css">')+body
+APPLE='<meta name="apple-itunes-app" content="app-id=6828295199">'  # Safari on iPhone shows its own small download strip
+index=head('QSMaster Shake.io','Blend fruit shakes for funny customers on real beaches around the world. A free game for kids and families.',APPLE,'Short, playful landing page of QSMaster Shake.io, a free smoothie-stand game for kids. A giant logo with store buttons over a playable beach stand, an adventure around the continents, postcards with passport stamps, secret shakes and blenders. Bright summer cartoon look.').replace('<link rel="stylesheet" href="a/site.css">','<link rel="stylesheet" href="a/stores.css">')+body
 open('site/index.html','w',encoding='utf8').write(index)
 WHO=f'Manono &amp; Play (Sagi Oz Bitton)';ML=f'<a href="mailto:{MAIL}">{MAIL}</a>'
 def page(f,t,d,body):
