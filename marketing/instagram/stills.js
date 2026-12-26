@@ -41,5 +41,5 @@ set('story2',V,()=>{new El('',270,960,540,1920,'','background:linear-gradient(#f
 set('story3',V,()=>{BG('santorini',0,{p:'22% 50%',css:'filter:blur(16px)'});AW(150);tx('GUESS',540,420,220);tx('THE BEACH!',540,630,160,'y',-2);im('ps_santorini',540,900,330);SF()});
 // ---------- profile and highlight covers
 const HL=(id,c1,c2,f)=>set(id,V,()=>{COL(c1,c2);RAYS(540,960,2400,'rgba(255,255,255,.3)');f()});
-HL('cover_game','#ffcf3a','#ff8a3a',()=>im('blend_run',540,960,560));HL('cover_beaches','#7be0f5','#25a9dc',()=>im('badge_asia',540,960,560));HL('cover_shakes','#ffb3cf','#ff5f8f',()=>im('cup_sig_cairns',540,960,580));HL('cover_fruits','#b7f090','#3fa535',()=>im('f_strawberry_2',540,960,520));HL('cover_friends','#c5b3ff','#7b5cf0',()=>im('tiger_2',540,960,520));
+HL('cover_game','#ffcf3a','#ff8a3a',()=>im('blend_run',540,960,720));HL('cover_beaches','#7be0f5','#25a9dc',()=>im('badge_asia',540,960,740));HL('cover_shakes','#ffb3cf','#ff5f8f',()=>im('cup_sig_cairns',540,955,740));HL('cover_fruits','#b7f090','#3fa535',()=>im('f_strawberry_2',540,955,680));HL('cover_friends','#c5b3ff','#7b5cf0',()=>im('monkey_2',540,945,730));
 set('profile',[1080,1080],()=>{COL('#5fd3f7','#1f9bd4');RAYS(540,540,1900,'rgba(255,255,255,.35)');im('tiger_2',430,640,620);im('cup_sig_cairns',800,640,520,9)});
