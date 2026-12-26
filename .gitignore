@@ -5,3 +5,4 @@ app-project/ios/
 app-project/android/
 game/t.html
 game/tf/
+__pycache__/

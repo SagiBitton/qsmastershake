@@ -7,7 +7,15 @@
 import os,sys,json,time,urllib.request,urllib.error
 import jwt
 APP='6828295199';NEXT=os.environ.get('NEXT_VERSION','1.2.2');DRY='--dry' in sys.argv
-E=os.environ;KEY=E['APP_STORE_CONNECT_PRIVATE_KEY']
+E=os.environ
+def key(k): # Codemagic may give the key itself, a pointer to a file, or the key without real line breaks
+    k=k.strip().strip('"')
+    if k.startswith('@env:'):return key(E[k[5:]])
+    if k.startswith('@file:'):return key(open(os.path.expanduser(k[6:])).read())
+    if len(k)<200 and os.path.exists(os.path.expanduser(k)):return key(open(os.path.expanduser(k)).read())
+    b=k.replace('\\n','\n').replace('-----BEGIN PRIVATE KEY-----','').replace('-----END PRIVATE KEY-----','')
+    b=''.join(b.split());return '-----BEGIN PRIVATE KEY-----\n'+'\n'.join(b[i:i+64] for i in range(0,len(b),64))+'\n-----END PRIVATE KEY-----\n'
+KEY=key(E['APP_STORE_CONNECT_PRIVATE_KEY'])
 def token():
     n=int(time.time());return jwt.encode({'iss':E['APP_STORE_CONNECT_ISSUER_ID'],'iat':n,'exp':n+900,'aud':'appstoreconnect-v1'},KEY,'ES256',{'kid':E['APP_STORE_CONNECT_KEY_IDENTIFIER']})
 class Err(Exception):pass
