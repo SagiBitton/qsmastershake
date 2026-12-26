@@ -1,0 +1,2 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:3240,height:1440}});p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',m=>m.type()==='error'&&console.log(m.text().slice(0,200)));
+for(const [m,w,h] of [['icon',1024,1024],['pano',3240,1440]]){await p.goto('http://localhost:8790/ig/xmas/x.html?m='+m);await p.waitForFunction(()=>document.title==='ready',{timeout:30000});await p.waitForTimeout(400);await p.screenshot({path:`xmas/${m}.png`,clip:{x:0,y:0,width:w,height:h}})}await b.close()})()
