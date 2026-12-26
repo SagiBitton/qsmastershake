@@ -30,6 +30,7 @@ def api(m,p,b=None):
         except Exception:pass
         raise Err(f'{e.code} {t[:500]}')
 T=json.load(open(os.path.join(os.path.dirname(__file__),'../marketing/store/texts.json')));bad=[]
+NOW='master,smoothie,juice,fruit,cooking,restaurant,cafe,drink,blender,beach,travel,chef,family,memory' # until the subtitle (with Master + Smoothie) is live
 def save(kind,cur,parent,loc,at):
     at={k:v for k,v in at.items() if v}
     rel={'appStoreVersionLocalizations':'appStoreVersion','appInfoLocalizations':'appInfo'}[kind]
@@ -51,9 +52,11 @@ if st in('READY_FOR_DISTRIBUTION','READY_FOR_SALE'):
 vl=locs('appStoreVersionLocalizations',v['id']);en=vl['en-US']['attributes']
 print('English now:',json.dumps({k:en.get(k) for k in('keywords','promotionalText','supportUrl','marketingUrl')}))
 if st not in EDIT:
+    attempt_ids=[i for i in api('GET',f'apps/{APP}/appInfos')['data']]
+    print('app info states:',[i['attributes'].get('state') for i in attempt_ids])
     print('version is',st,'-> only the English search words and promo line')
     attempt('en-US promo',lambda:save('appStoreVersionLocalizations',vl,v['id'],'en-US',{'promotionalText':T['en-US']['p']}))
-    attempt('en-US keywords',lambda:save('appStoreVersionLocalizations',vl,v['id'],'en-US',{'keywords':T['en-US']['k']}))
+    attempt('en-US keywords',lambda:save('appStoreVersionLocalizations',vl,v['id'],'en-US',{'keywords':NOW}))
 else:
     I=[i for i in api('GET',f'apps/{APP}/appInfos')['data'] if (i['attributes'].get('state') or i['attributes'].get('appStoreState')) in EDIT][0]
     pp=locs('appInfoLocalizations',I['id'])['en-US']['attributes'];print('English name/subtitle now:',pp.get('name'),'/',pp.get('subtitle'))
