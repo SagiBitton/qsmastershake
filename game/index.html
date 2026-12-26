@@ -2319,7 +2319,7 @@ function shareGame(back){const url=NATIVE?SHARE_URL:(location.href.split('#')[0]
 function resumeCount(){if(!G||G.over)return;G.paused=true;const el=document.createElement('div');el.className='cd rcd';$('#game').appendChild(el);let n=3;
   const tick=()=>{if(!G||G.over){el.remove();return}if(n===0){el.innerHTML='<span>GO!</span>';el.classList.add('go');el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');try{goSfx()}catch(e){}n=-1;setTimeout(tick,550);return}if(n<0){el.remove();G.paused=false;G.last=performance.now();return}
     el.innerHTML='<span>'+n+'</span>';el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');try{beep(3-n)}catch(e){}n--;setTimeout(tick,650)};tick()}
-const APPVER='1.2';
+const APPVER='1.2.1';
 function readPage(f,back){ // privacy / terms as a page inside the game; links are shown as plain text, so nothing leaves the game
   fetch(f+'.html').then(r=>r.text()).then(t=>{const d=new DOMParser().parseFromString(t,'text/html');d.querySelectorAll('script,style,link,img').forEach(e=>e.remove());d.querySelectorAll('a').forEach(a=>a.replaceWith(a.textContent));
     overlay(`<button class="xclose" id="rpx" aria-label="Close">×</button><div class="sgrid rpage">${d.body.innerHTML}</div><div class="btns"><button class="btn orange" id="rpb">BACK</button></div>`);
