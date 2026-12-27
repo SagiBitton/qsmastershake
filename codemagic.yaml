@@ -74,6 +74,21 @@ workflows:
           python3 -m venv /tmp/v && /tmp/v/bin/pip -q install "pyjwt[crypto]"
           /tmp/v/bin/python tools/store_texts.py
 
+  store-submit:
+    name: Send the iOS version to Apple review
+    max_build_duration: 30
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: QSMaster ASC key
+    environment:
+      vars:
+        NEXT_VERSION: "1.2.2"
+    scripts:
+      - name: Attach the build and submit
+        script: |
+          python3 -m venv /tmp/v && /tmp/v/bin/pip -q install "pyjwt[crypto]"
+          /tmp/v/bin/python -u tools/store_texts.py --submit
+
   android-release:
     name: QSMaster Shake Android release
     max_build_duration: 60

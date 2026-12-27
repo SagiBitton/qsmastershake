@@ -3,7 +3,7 @@
 #   waiting for review -> only the English search words and promo line (Apple locks languages; the review is never cancelled)
 #   an editable version -> every language: name, subtitle, description, search words, promo, what's new
 #   everything live     -> creates version NEXT_VERSION (automatic release) and then fills every language
-# It never submits for review.
+# With --submit it only attaches the newest finished build of NEXT_VERSION and sends that version to review.
 import os,sys,json,time,urllib.request,urllib.error
 import jwt
 APP='6828295199';NEXT=os.environ.get('NEXT_VERSION','1.2.2');DRY='--dry' in sys.argv
@@ -42,6 +42,23 @@ def locs(kind,parent):
 def attempt(what,f):
     try:f();print('  ok ',what);return True
     except Err as e:print('  FAILED',what,e);bad.append(what);return False
+if '--submit' in sys.argv:
+    v=api('GET',f'apps/{APP}/appStoreVersions?filter[platform]=IOS&filter[versionString]={NEXT}')['data'][0];at=v['attributes'];print(NEXT,at.get('appVersionState'),at['releaseType'])
+    assert at.get('appVersionState') in('PREPARE_FOR_SUBMISSION','DEVELOPER_REJECTED'),'nothing to submit'
+    for k in range(40):
+        b=api('GET',f'builds?filter[app]={APP}&filter[preReleaseVersion.version]={NEXT}&sort=-uploadedDate&limit=1')['data']
+        print('build',[(x['attributes']['version'],x['attributes']['processingState'],x['attributes'].get('usesNonExemptEncryption')) for x in b],flush=True)
+        if b and b[0]['attributes']['processingState']=='VALID':break
+        time.sleep(30)
+    else:sys.exit('no finished build yet')
+    api('PATCH',f'appStoreVersions/{v["id"]}',{'data':{'type':'appStoreVersions','id':v['id'],'attributes':{'releaseType':'AFTER_APPROVAL'},'relationships':{'build':{'data':{'type':'builds','id':b[0]['id']}}}}});print('build attached')
+    L=locs('appStoreVersionLocalizations',v['id']);miss=[c for c,x in L.items() if not all(x['attributes'].get(k) for k in('description','keywords','whatsNew','supportUrl'))];print(len(L),'languages, missing texts:',miss);assert not miss
+    open_=api('GET',f'reviewSubmissions?filter[app]={APP}&filter[platform]=IOS&filter[state]=READY_FOR_REVIEW')['data']
+    r=open_[0] if open_ else api('POST','reviewSubmissions',{'data':{'type':'reviewSubmissions','attributes':{'platform':'IOS'},'relationships':{'app':{'data':{'type':'apps','id':APP}}}}})['data']
+    have=api('GET',f'reviewSubmissions/{r["id"]}/items')['data'];print('items already in the submission:',len(have))
+    if not have:api('POST','reviewSubmissionItems',{'data':{'type':'reviewSubmissionItems','relationships':{'reviewSubmission':{'data':{'type':'reviewSubmissions','id':r['id']}},'appStoreVersion':{'data':{'type':'appStoreVersions','id':v['id']}}}}})
+    z=api('PATCH',f'reviewSubmissions/{r["id"]}',{'data':{'type':'reviewSubmissions','id':r['id'],'attributes':{'submitted':True}}});print('SUBMITTED',z['data']['attributes']['state'])
+    time.sleep(5);print(NEXT,api('GET',f'appStoreVersions/{v["id"]}')['data']['attributes'].get('appVersionState'));sys.exit()
 V=api('GET',f'apps/{APP}/appStoreVersions?filter[platform]=IOS&limit=5')['data']
 for v in V:print(v['attributes']['versionString'],v['attributes'].get('appVersionState'),v['attributes']['releaseType'])
 v=V[0];st=v['attributes'].get('appVersionState') or v['attributes']['appStoreState']
