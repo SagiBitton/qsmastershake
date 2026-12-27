@@ -4,7 +4,8 @@ import json,html,datetime
 D=json.load(open('site-src/data.json',encoding='utf8'));e=html.escape
 MAIL='qsmastershake@gmail.com';IOS='https://apps.apple.com/app/id6828295199'
 PLAY=''   # when the game is live on Google Play: 'https://play.google.com/store/apps/details?id=com.mastershake.game'
-INSTA=''  # the Instagram profile link, when Sagi sends it
+INSTA='https://www.instagram.com/master.shake.io/'
+SITE='https://qsmastershake.com'
 UPD='December 23, 2026'
 APPLE='<svg viewBox="0 0 24 24" width="30" height="30" fill="#fff" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.1-1.2 2.9-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.4-1-2.4-3.9zM14 5.4c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z"/></svg>'
 GP='<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M4 2.5l10.5 9.5L4 21.5c-.4-.2-.6-.6-.6-1.1V3.6c0-.5.2-.9.6-1.1z" fill="#34a853"/><path d="M14.5 12l3.2 2.9-11.8 6.7c-.6.3-1.2.3-1.9-.1z" fill="#ea4335"/><path d="M14.5 12L4 2.5c.6-.4 1.3-.4 1.9-.1l11.8 6.7z" fill="#4285f4"/><path d="M17.7 9.1l3.3 1.9c.9.5.9 1.6 0 2.1l-3.3 1.8L14.5 12z" fill="#fbbc04"/></svg>'
@@ -43,12 +44,13 @@ a.store:hover{transform:translateY(-3px)}.store span{display:flex;flex-direction
 '''
 open('site/a/stores.css','w').write(STO);open('site/a/site.css','w').write(CSS);open('site/a/doc.css','w').write(DOC)
 LEGAL=[('terms.html','Terms of use'),('privacy.html','Privacy policy'),('support.html','Support'),('support.html#delete','Delete my data'),('accessibility.html','Accessibility')]
-FOOT='<footer><nav aria-label="Legal and support">'+''.join(f'<a href="{h}">{t}</a>' for h,t in LEGAL)+f'</nav><p>© 2026 QSMaster Shake.io · Manono &amp; Play<br><a href="mailto:{MAIL}">{MAIL}</a></p></footer>'
-def head(t,d,css,search):return f'''<!doctype html>
+FOOT='<footer><nav aria-label="Legal and support">'+''.join(f'<a href="{h}">{t}</a>' for h,t in LEGAL)+f'<a href="{INSTA}" target="_blank" rel="noopener">Instagram</a></nav><p>© 2026 QSMaster Shake.io · Manono &amp; Play<br><a href="mailto:{MAIL}">{MAIL}</a></p></footer>'
+def head(t,d,css,search,f='index.html'):return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>{t}</title>
 <meta name="claude:search" content="{search}">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="{d}">
-<meta property="og:title" content="{t}"><meta property="og:description" content="{d}"><meta property="og:type" content="website"><meta property="og:image" content="a/share.jpg">
+<meta property="og:title" content="{t}"><meta property="og:description" content="{d}"><meta property="og:type" content="website"><meta property="og:image" content="{SITE}/a/share.jpg"><meta property="og:url" content="{SITE}/{"" if f=="index.html" else f}"><meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="{SITE}/{"" if f=="index.html" else f}">
 <meta name="theme-color" content="#ffb52e"><link rel="icon" href="a/icon.png"><link rel="apple-touch-icon" href="a/icon.png">
 <link rel="stylesheet" href="a/site.css">{css}</head>'''
 from PIL import Image
@@ -93,7 +95,7 @@ open('site/index.html','w',encoding='utf8').write(index)
 WHO=f'Manono &amp; Play (Sagi Oz Bitton)';ML=f'<a href="mailto:{MAIL}">{MAIL}</a>'
 def page(f,t,d,body):
     tabs=''.join(f'<a href="{h}"{" aria-current=page" if h==f else ""}>{n}</a>' for h,n in [('index.html','Home'),('terms.html','Terms'),('privacy.html','Privacy'),('support.html','Support'),('accessibility.html','Accessibility')])
-    open('site/'+f,'w',encoding='utf8').write(head(f'{t} · QSMaster Shake.io',d,'<link rel="stylesheet" href="a/doc.css">',f'{t} page of the QSMaster Shake.io game website.')+f'<body><div class="doc"><div class="aw"></div><div class="dt"><a href="index.html"><img src="a/logo.webp" alt="QSMaster Shake.io home"></a><nav aria-label="Site">{tabs}</nav></div><main class="paper">{body}</main></div>{FOOT}</body></html>')
+    open('site/'+f,'w',encoding='utf8').write(head(f'{t} · QSMaster Shake.io',d,'<link rel="stylesheet" href="a/doc.css">',f'{t} page of the QSMaster Shake.io game website.',f)+f'<body><div class="doc"><div class="aw"></div><div class="dt"><a href="index.html"><img src="a/logo.webp" alt="QSMaster Shake.io home"></a><nav aria-label="Site">{tabs}</nav></div><main class="paper">{body}</main></div>{FOOT}</body></html>')
 page('privacy.html','Privacy policy','How QSMaster Shake.io handles information, for parents and players.',f'''<h1>Privacy policy</h1><p class="upd">Last updated: {UPD}</p>
 <p>QSMaster Shake.io ("the game") is a smoothie-stand game for children and families, made by {WHO} ("we"). This policy explains what information the game uses and why, on iPhone, iPad, Android and the web. It is written to follow the U.S. Children's Online Privacy Protection Act (COPPA), the EU and UK GDPR, Apple's App Review Guidelines and Google Play's Families Policy.</p>
 <div class="box"><b>The short version</b><ul><li>We do not ask for names, emails, photos, location or any other personal information.</li><li>There are no accounts, no chat and no way to talk to other players.</li><li>Game progress is saved only on your device. We never see it.</li><li>Ads come from Google AdMob, only as optional reward videos. They are child-directed, not personalized and rated G.</li></ul></div>
@@ -131,5 +133,6 @@ page('accessibility.html','Accessibility','Accessibility of the QSMaster Shake.i
 <h2>The game</h2><ul><li>Orders are shown as pictures, so little reading is needed.</li><li>The next fruits to tap light up on the stand.</li><li>Everything can be played without sound, and sound can be turned off.</li><li>The Easy level of Challenge gives customers much more patience.</li></ul>
 <h2>Known limits</h2><p>The game is a fast picture game played by touch, so it does not fully work with a screen reader yet.</p>
 <h2>Tell us</h2><p>Found something hard to use? Write to {ML} and we will do our best to fix it.</p>''')
-open('site/app-ads.txt','w').write(open('game/app-ads.txt').read());open('site/robots.txt','w').write('User-agent: *\nAllow: /\n')
+open('site/app-ads.txt','w').write(open('game/app-ads.txt').read());open('site/robots.txt','w').write(f'User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n')
+open('site/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{SITE}/{f}</loc></url>' for f in ['','terms.html','privacy.html','support.html','accessibility.html'])+'</urlset>\n')
 print('ok')
