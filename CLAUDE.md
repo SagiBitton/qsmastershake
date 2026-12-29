@@ -100,6 +100,11 @@ Always look at the cut result on a coloured background before using it.
 7. "More coins" in the shop is locked (SOON) until in-app purchases are connected
    (`IAP_LIVE`, `PRODUCTS`, `buyProduct`, `restorePurchases`).
 
+## Website
+https://qsmastershake.com is GitHub Pages: branch `gh-pages` of this repo (a copy of `site/` plus CNAME and .nojekyll). DNS is at GoDaddy.
+To change it: edit site-src/, run `python3 site-src/build.py`, copy site/ over the gh-pages branch and push.
+Never put it in the Bedtime Talks Netlify account. qsmastershake.netlify.app is the playable web version of the game; leave it.
+
 ## Working rules that the owner asked for
 
 - No pop-up ads, ever. Ads only when the player taps a video button.

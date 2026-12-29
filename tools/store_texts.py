@@ -18,6 +18,7 @@ def key(k): # Codemagic may give the key itself, a pointer to a file, or the key
 KEY=key(E['APP_STORE_CONNECT_PRIVATE_KEY'])
 def token():
     n=int(time.time());return jwt.encode({'iss':E['APP_STORE_CONNECT_ISSUER_ID'],'iat':n,'exp':n+900,'aud':'appstoreconnect-v1'},KEY,'ES256',{'kid':E['APP_STORE_CONNECT_KEY_IDENTIFIER']})
+SITE='https://qsmastershake.com'
 class Err(Exception):pass
 def api(m,p,b=None):
     if m!='GET' and DRY:print('  dry',m,p);return {}
@@ -78,10 +79,10 @@ else:
     I=[i for i in api('GET',f'apps/{APP}/appInfos')['data'] if (i['attributes'].get('state') or i['attributes'].get('appStoreState')) in EDIT][0]
     pp=locs('appInfoLocalizations',I['id'])['en-US']['attributes'];print('English name/subtitle now:',pp.get('name'),'/',pp.get('subtitle'))
     for c,t in T.items():
-        print(c);il=locs('appInfoLocalizations',I['id']);a={'name':t['n'],'subtitle':t['s'],'privacyPolicyUrl':pp.get('privacyPolicyUrl')}
+        print(c);il=locs('appInfoLocalizations',I['id']);a={'name':t['n'],'subtitle':t['s'],'privacyPolicyUrl':SITE+'/privacy.html'}
         if not attempt('name + subtitle',lambda:save('appInfoLocalizations',il,I['id'],c,a)): # a taken name: keep the plain brand name
             attempt('plain name',lambda:save('appInfoLocalizations',locs('appInfoLocalizations',I['id']),I['id'],c,dict(a,name=T['en-US']['n'])))
         cur=locs('appStoreVersionLocalizations',v['id'])
-        attempt('texts',lambda:save('appStoreVersionLocalizations',cur,v['id'],c,{'description':t['d'] or en['description'],'keywords':t['k'],'promotionalText':t['p'],'whatsNew':t['w'] or en.get('whatsNew') or 'More languages in the store, and small fixes.','supportUrl':en['supportUrl'],'marketingUrl':en['marketingUrl']}))
+        attempt('texts',lambda:save('appStoreVersionLocalizations',cur,v['id'],c,{'description':t['d'] or en['description'],'keywords':t['k'],'promotionalText':t['p'],'whatsNew':t['w'] or en.get('whatsNew') or 'More languages in the store, and small fixes.','supportUrl':SITE+'/support.html','marketingUrl':SITE}))
 for c,x in sorted(locs('appStoreVersionLocalizations',v['id']).items()):print(c,len(x['attributes'].get('description') or ''),x['attributes'].get('keywords'))
 print('DONE, problems:',bad or 'none')
