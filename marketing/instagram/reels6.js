@@ -1,0 +1,21 @@
+// Master Shake New Year: pause when the 7 lands, every stop gives another 2027 shake
+SC.ms2027=()=>{D=10;const PX=842,PY=-330,L=1000,A=23,DX=[238,440,642,PX],DY=670,ang=t=>A*Math.cos(t*Math.PI),X=t=>L*Math.sin(ang(t)*Math.PI/180),ON=t=>Math.abs(X(t))<98;
+ const C=[['amalfi','LEMON SHAKE','A sunny year!'],['brighton','STRAWBERRY SHAKE','A super sweet year!'],['cairns','RAINBOW SHAKE','Every color of fun!'],['cancun','MANGO SHAKE','A golden year!'],['capetown','ZEBRA SHAKE','A wild year!'],['dhigurah','OCEAN SHAKE','Make a big splash!'],['bali','MATCHA SHAKE','Super calm. Super cool.'],['desmoro','BOBA SHAKE','A year full of surprises!'],['bondi','FRUIT SHAKE','Friends all year long!'],['darling','PASSION SHAKE','Dream big!']];
+ const part=on=>scene(0,99,()=>{const d=cur;hooks.push(t=>{d.style.display=ON(t)===on?'':'none'});
+  new El(`<img src="${U}bg_miami.jpg" style="object-fit:cover;object-position:50% 50%">`,W/2,H/2,W,H,'',on?'filter:brightness(.62) saturate(1.3) hue-rotate(-8deg)':'filter:brightness(.26) saturate(.6) hue-rotate(20deg)');
+  new El('',W/2,H/2,W,H,'',on?'background:linear-gradient(rgba(50,16,110,.78),rgba(255,90,150,.25) 62%)':'background:linear-gradient(rgba(8,12,48,.85),rgba(20,30,80,.35) 70%)');
+  if(on){[[190,470,'#ffd23f'],[900,440,'#ff5f8f'],[540,560,'#4cc9f0'],[90,900,'#7dff5a'],[1000,930,'#ff9ff3']].forEach(([x,y,c],j)=>{for(let i=0;i<18;i++)for(let k=1;k<4;k++){const a=i/18*Math.PI*2,q=k*62;new El('',x+Math.cos(a)*q,y+Math.sin(a)*q,k*5+4,k*5+4,'',`border-radius:50%;background:${c};box-shadow:0 0 18px 5px ${c}`).z(2)}});new El('',W/2,1130,1900,1900,'rays','--c:rgba(255,236,130,.4)').z(2).idle(t=>({r:t*40}))}
+  else for(let i=0;i<40;i++)new El('',(i*397)%1080,(i*173)%900,6+i%4*2,6+i%4*2,'','border-radius:50%;background:#fff3cf').z(2).idle(t=>({s:.7+.4*Math.sin(t*Math.PI+i)}));
+  AW(130);TX(on?'HAPPY 2027!':'PAUSE ON 2027',W/2,245,on?148:130,'y').z(20);TX(on?'This is your shake for 2027':'Which shake will you get?',W/2,375,62).z(20);
+  const dg=(c,x,f,z)=>new El(c,x,DY,230,340,'',`font:700 370px/340px Puff;text-align:center;color:${f};-webkit-text-stroke:44px #3b2416;paint-order:stroke fill;${on?'filter:drop-shadow(0 0 30px rgba(255,210,80,.95))':'filter:drop-shadow(0 12px 0 rgba(0,0,0,.35))'}`).z(z);
+  '202'.split('').forEach((c,i)=>dg(c,DX[i],on?['#ff5f8f','#ffce2e','#35c6de'][i]:'#6a78b8',5+i));
+  if(!on)new El('7',PX,DY,230,340,'','font:700 370px/340px Puff;text-align:center;color:#1a2150;-webkit-text-stroke:16px #ffce2e;paint-order:stroke fill').z(4);
+  const rp=new El('',PX,PY+(DY-150-PY)/2,12,DY-150-PY,'','background:#c98a45;border:4px solid #3b2416;border-radius:8px').org('50% 0').z(3);rp.f=t=>({r:on?0:-ang(t)});
+  const s=dg('7',PX,on?'#7dff5a':'#ffce2e',9);s.f=t=>on?{}:{x:X(t),y:L*(Math.cos(ang(t)*Math.PI/180)-1),r:-ang(t)};
+  new El(on?'00:00':'23:59',W/2,905,300,92,'',`background:#1b0d10;border:9px solid #3b2416;border-radius:24px;font:700 66px/74px DejaVu Sans Mono;text-align:center;color:${on?'#6dff6a':'#ff4a3d'};text-shadow:0 0 16px currentColor`).z(12);
+  [['tiger',120,1500,400],['panda',960,1500,400],['monkey',150,1200,300],['fox',930,1200,300]].forEach(([n,x,y,h],i)=>{const e=IM(n+(on?'_2':'_1'),x,y,h,{css:on?'':'filter:brightness(.55) saturate(.7)'}).z(i>1?6:10).org('50% 100%');e.idle(on?(w=>({y:-20,r:Math.sin(w*20+i)*6})):(w=>({r:Math.sin(w*Math.PI*2/5+i)*1.5})))});
+  if(!on){IM('cup_sig_amalfi',W/2,1225,520,{css:'filter:brightness(0) opacity(.8) drop-shadow(0 0 16px #ffce2e)'}).z(8);TX('?',W/2,1255,250,'y').z(9).idle(t=>({s:1+.06*Math.sin(t*Math.PI*2)}));TX('What is in the cup?',W/2,1535,66).z(20)}
+  else C.forEach(([c,n,w],i)=>{const a=[IM('cup_sig_'+c,W/2,1210,540).z(11),TX(n,W/2,1505,92,'y').z(20),TX(w,W/2,1600,62).z(20)];hooks.push(t=>{const v=Math.floor(t)%10===i;a.forEach(e=>e.n.style.visibility=v?'':'hidden')})});
+  new El('',W/2,1780,W,430,'',`background:repeating-linear-gradient(90deg,#b5713a 0 212px,#8f5526 212px 218px);border-top:20px solid #d99a55;${on?'':'filter:brightness(.5) saturate(.7)'}`).z(9);
+  if(on)for(let i=0;i<60;i++){const q=['#ff5f6d','#ffd23f','#5fe07a','#4cc9f0','#ff9ff3'][i%5];new El('',(i*397)%1080,(i*211)%1500,24,36,'',`background:${q};border-radius:5px`).z(i%3?3:15).idle(w=>({r:i*47+w*300,y:((w*500+i*31)%120)}))}
+  LOGO(230,1775,320).z(21);BADGES(735,1775,.86).z(21)});part(false);part(true)};
